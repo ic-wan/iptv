@@ -116,7 +116,7 @@ Salin tautan *Raw* dari file berikut untuk dimasukkan ke aplikasi pemutar IPTV A
     31. Tvri jawa barat (480p)
     32. Tvri world
 
-  📁 Grup: [Lokal (auto)] (161 Channel)
+  📁 Grup: [Lokal (auto)] (160 Channel)
   ----------------------------------------
     1. !nsert
     2. 24 Horas (720p)
@@ -128,42 +128,42 @@ Salin tautan *Raw* dari file berikut untuk dimasukkan ke aplikasi pemutar IPTV A
     8. Aathavan TV (720p)
     9. Abadan
     10. Ahsan TV
-    11. Al Qamar TV (1080p)
-    12. An Ninh TV HD (1080p)
-    13. Anadolu Net TV (1080p)
-    14. Angel TV Indonesia (720p)
-    15. Ashiil TV (480p)
-    16. Astro Blitar TV (720p)
-    17. Atomic Academy TV (480p)
-    18. Atomic TV (360p)
-    19. Azan TV
-    20. BBC LIFESTYLE
-    21. BN Channel (ChannelFeed)
-    22. BRTV (720p)
-    23. BTV (Channel Feed)
-    24. BTV (V+)
-    25. Baan Baan TV 73
-    26. Balapan HD (1080p)
-    27. Bali TV (Vision+)
-    28. Balikpapan TV (720p)
-    29. Banjar TV (720p) [Not 24/7]
-    30. Banten TV
-    31. Batam TV (480p) [Not 24/7]
-    32. Berita Satu
-    33. Berita Satu (DensTV)
-    34. CNBC Indonesia (ChannelFeed)
-    35. CNN Indonesia
-    36. CNN Indonesia (ChannelFeed)
-    37. CTV Dla Ciebie TV
-    38. Cao Bằng TV (720p)
-    39. Clan Internacional Americas (1080p) [Geo-blocked]
-    40. DAAI TV
-    41. DAAI TV (Dens)
-    42. DMI TV (576i)
-    43. Dhoho TV
-    44. Dunia Lain
-    45. Eat N Go
-    46. Fajar TV (720p) [Not 24/7]
+    11. Ajman TV (1080p)
+    12. Al Qamar TV (1080p)
+    13. An Ninh TV HD (1080p)
+    14. Anadolu Net TV (1080p)
+    15. Angel TV Indonesia (720p)
+    16. Ashiil TV (480p)
+    17. Astro Blitar TV (720p)
+    18. Atomic Academy TV (480p)
+    19. Atomic TV (360p)
+    20. Azan TV
+    21. BBC LIFESTYLE
+    22. BN Channel (ChannelFeed)
+    23. BRTV (720p)
+    24. BTV (Channel Feed)
+    25. BTV (V+)
+    26. Baan Baan TV 73
+    27. Balapan HD (1080p)
+    28. Bali TV (Vision+)
+    29. Balikpapan TV (720p)
+    30. Banjar TV (720p) [Not 24/7]
+    31. Banten TV
+    32. Batam TV (480p) [Not 24/7]
+    33. Berita Satu
+    34. Berita Satu (DensTV)
+    35. CNBC Indonesia
+    36. CNBC Indonesia (ChannelFeed)
+    37. CNN Indonesia (ChannelFeed)
+    38. CTV Dla Ciebie TV
+    39. Cao Bằng TV (720p)
+    40. Clan Internacional Americas (1080p) [Geo-blocked]
+    41. DAAI TV
+    42. DAAI TV (Dens)
+    43. DMI TV (576i)
+    44. Dhoho TV
+    45. Dunia Lain
+    46. Eat N Go
     47. Fashion TV
     48. Ficom Channel
     49. GTV
@@ -179,37 +179,37 @@ Salin tautan *Raw* dari file berikut untuk dimasukkan ke aplikasi pemutar IPTV A
     59. JTV (720p)
     60. JTV Kediri (1080p) [Not 24/7]
     61. JTV Madiun
-    62. JTV Madura (480p) [Not 24/7]
-    63. JTV Malang (480p)
+    62. JTV Malang (480p)
+    63. Jagantara TV
     64. Jawa Pos TV Jakarta (720p)
     65. Jogja TV (720p) [Not 24/7]
     66. Kordia TV (1080p)
     67. La 2
-    68. Lingkar TV
-    69. Love the Planet (1080p)
-    70. MAGNA Channel (DensTV)
-    71. MAGNA TV (ChannelFeed)
-    72. MBG TV (1080p)
-    73. MDTV
-    74. MDTV (DensTV)
-    75. MNC TV (Vision+)
-    76. MTV Ridiculousness
-    77. MTV Ridiculousness (United States) LatAm (720p)
-    78. Madani TV (720p)
-    79. Magna Channel (1080p)
-    80. Metro TV
-    81. Metro TV HD
-    82. MetroTV (DensTV)
-    83. MetroTV (Flashcon)
-    84. Myanmar International TV
-    85. NET
-    86. Nickelodeon Asia Indonesia (720p)
-    87. Nusantara TV (ChannelFeed)
-    88. Omid e Iran TV
-    89. PKTV (480p)
-    90. Peer TV Sudtirol (1080p)
-    91. RCTI
-    92. RCTV (Indonesia) (720p) [Not 24/7]
+    68. Love the Planet (1080p)
+    69. MAGNA Channel (DensTV)
+    70. MAGNA TV (ChannelFeed)
+    71. MBG TV (1080p)
+    72. MDTV
+    73. MDTV (DensTV)
+    74. MNC TV (Vision+)
+    75. MTV Ridiculousness
+    76. MTV Ridiculousness (United States) LatAm (720p)
+    77. Madani TV (720p)
+    78. Magna Channel (1080p)
+    79. Metro TV
+    80. Metro TV HD
+    81. MetroTV (DensTV)
+    82. MetroTV (Flashcon)
+    83. Myanmar International TV
+    84. NET
+    85. Nickelodeon Asia Indonesia (720p)
+    86. Nusantara TV (ChannelFeed)
+    87. Omid e Iran TV
+    88. PKTV (480p)
+    89. Peer TV Sudtirol (1080p)
+    90. RCTI
+    91. RCTV (Indonesia) (720p) [Not 24/7]
+    92. Radar Lampung TV (480p)
     93. Radio 51 TV
     94. Rajawali TV
     95. Rede Impacto Gospel TV (720p)
@@ -269,16 +269,15 @@ Salin tautan *Raw* dari file berikut untuk dimasukkan ke aplikasi pemutar IPTV A
     149. The Indonesia Channel (1080p)
     150. Trans7 (Transcorp)
     151. Trans7 HD
-    152. Trans7 HD (720p)
-    153. TransTV (Transcorp)
-    154. TransTV HD
-    155. Tropical Moon Urban TV [Not 24/7]
-    156. U Channel
-    157. UGTV (720p)
-    158. Warner TV
-    159. Warner TV Asia (720p)
-    160. iNews HD
-    161. Хузур ТВ (1080p) [Not 24/7]
+    152. TransTV (Transcorp)
+    153. TransTV HD
+    154. Tropical Moon Urban TV [Not 24/7]
+    155. U Channel
+    156. UGTV (720p)
+    157. Warner TV
+    158. Warner TV Asia (720p)
+    159. iNews HD
+    160. Хузур ТВ (1080p) [Not 24/7]
 
   📁 Grup: [Radio] (4 Channel)
   ----------------------------------------
