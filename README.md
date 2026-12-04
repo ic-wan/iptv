@@ -115,179 +115,162 @@ Salin tautan *Raw* dari file berikut untuk dimasukkan ke aplikasi pemutar IPTV A
     30. Tvri jawa barat (480p)
     31. Tvri world
 
-  📁 Grup: [Lokal (auto)] (171 Channel)
+  📁 Grup: [Lokal (auto)] (154 Channel)
   ----------------------------------------
     1. !nsert
     2. 24 Horas (720p)
     3. 24 Канал (1080p)
     4. A Spor SD (1080p)
     5. ABC Australia
-    6. AKTV
-    7. ATV (Turkiye) (1080p)
-    8. AXN
-    9. Aathavan TV (720p)
-    10. Abadan
-    11. Ahsan TV
-    12. Ajman TV (1080p)
-    13. Al Ekhbariya
-    14. Al Qamar TV (1080p)
-    15. An Ninh TV HD (1080p)
-    16. Anadolu Net TV (1080p)
-    17. Angel TV Indonesia (720p)
-    18. Ashiil TV (480p)
-    19. Astro Blitar TV (720p)
-    20. Atomic Academy TV (480p)
-    21. Atomic TV (360p)
-    22. Azan TV
-    23. BBC LIFESTYLE
-    24. BN Channel (ChannelFeed)
-    25. BRTV (720p)
-    26. BTV
-    27. BTV (Channel Feed)
-    28. BTV (V+)
-    29. Baan Baan TV 73
-    30. Balapan HD (1080p)
-    31. Balapan International (1080p)
-    32. Balikpapan TV (720p)
-    33. Bandung TV (360p)
-    34. Banjar TV
-    35. Banjar TV (720p) [Not 24/7]
-    36. Banten TV
-    37. Berita Satu
-    38. Berita Satu (DensTV)
-    39. Bungo TV
-    40. CNBC Indonesia
-    41. CNBC Indonesia (ChannelFeed)
-    42. CNN Indonesia (ChannelFeed)
-    43. CTV Dla Ciebie TV
-    44. Cao Bằng TV (720p)
-    45. Caruban TV
-    46. Celestial Movies
-    47. Channel Jowo (DensTV)
-    48. Clan Internacional Americas (1080p) [Geo-blocked]
-    49. DAAI TV
-    50. DAAI TV (Dens)
-    51. DMI TV (576i)
-    52. Dhoho TV
-    53. Dunia Lain
-    54. Duta TV
-    55. Eat N Go
-    56. Elshinta TV
-    57. Fashion TV
-    58. Ficom Channel
-    59. GTV
-    60. Garuda TV (1080p)
-    61. Garuda TV (ChannelFeed)
-    62. Garuda TV (Flashcon)
-    63. Hmong Star TV (720p) [Not 24/7]
-    64. Hyder TV (720p)
-    65. I Am Channel (576p)
-    66. Indonesia Movie Channel (Vision+)
-    67. Indosiar HD
-    68. Inter TV (1080p)
-    69. Iunior TV (1080p)
-    70. JAKTV (Vision +)
-    71. JTV (720p)
-    72. JTV Kediri (1080p) [Not 24/7]
-    73. JTV Madiun
-    74. JTV Malang (480p)
-    75. Jagantara TV
-    76. Jambi TV
-    77. Jawa Pos TV Jakarta (720p)
-    78. Kilisuci TV
-    79. Kordia TV (1080p)
-    80. La 2
-    81. Lingkar TV
-    82. LingkarTV
-    83. Love the Planet (1080p)
-    84. MAGNA Channel (DensTV)
-    85. MAGNA TV (ChannelFeed)
-    86. MBG TV (1080p)
-    87. MDTV
-    88. MDTV (DensTV)
-    89. MTV Ridiculousness
-    90. MTV Ridiculousness (United States) LatAm (720p)
-    91. Madani TV (720p)
-    92. Madu TV
-    93. Magna Channel (1080p)
-    94. Metro TV
-    95. MetroTV (DensTV)
-    96. MetroTV (Flashcon)
-    97. Nusantara TV (2)
-    98. Nusantara TV (ChannelFeed)
-    99. Omid e Iran TV
-    100. PKTV (2)
-    101. PKTV (480p)
-    102. Peer TV Sudtirol (1080p)
-    103. RCTV (Indonesia) (720p) [Not 24/7]
-    104. Radio 51 TV
-    105. Rajawali TV
-    106. Rede Impacto Gospel TV (720p)
-    107. Rinjani TV
-    108. SMTV (720p)
-    109. Salam TV (2)
-    110. Salam TV (720p)
-    111. Sangaji TV (720p)
-    112. SindoNews
-    113. SindoNews (V+)
-    114. Slager TV
-    115. Stara TV Bojonegoro (720p)
-    116. Stara TV Jakarta (1080p)
-    117. Stara TV Parahyangan (720p)
-    118. Surau TV (720p)
-    119. Szlagier TV
-    120. TLC HD
-    121. TV Mu
-    122. TV Mu (720p) [Not 24/7]
-    123. TVE Internacional America (576p) [Geo-blocked]
-    124. TVE Star (576p)
-    125. TVE Star HD (1080p)
-    126. TVOne (DensTV)
-    127. TVRI
-    128. TVRI (1080i)
-    129. TVRI Aceh (720p)
-    130. TVRI Bali (480p)
-    131. TVRI Bangka Belitung (480p)
-    132. TVRI Bengkulu (480p)
-    133. TVRI Gorontalo (480p)
-    134. TVRI Jakarta (576i) [Not 24/7]
-    135. TVRI Jambi (720p) [Not 24/7]
-    136. TVRI Jawa Tengah (720p)
-    137. TVRI Jawa Timur (720p)
-    138. TVRI Kalimantan Barat (480p)
-    139. TVRI Kalimantan Selatan (720p)
-    140. TVRI Kalimantan Tengah (480p)
-    141. TVRI Kalimantan Timur (720p)
-    142. TVRI Lampung (720p)
-    143. TVRI Maluku (480p)
-    144. TVRI North Sulawesi (1080p)
-    145. TVRI North Sumatra (1080p)
-    146. TVRI Nusa Tenggara Barat (720p)
-    147. TVRI Nusa Tenggara Timur (480p)
-    148. TVRI Papua (480p)
-    149. TVRI Riau
-    150. TVRI Riau (720p) [Not 24/7]
-    151. TVRI Sulawesi Barat (720p)
-    152. TVRI Sulawesi Selatan (480p)
-    153. TVRI Sulawesi Tengah (720p)
-    154. TVRI Sulawesi Tenggara (480p)
-    155. TVRI Sumatera Barat (720p)
-    156. TVRI Sumatera Selatan (480p)
-    157. TVRI West Papua (1080p)
-    158. TVRI Yogyakarta (720p)
-    159. The Indonesia Channel (1080p)
-    160. Trans7 (Transcorp)
-    161. Trans7 HD
-    162. Trans7 HD (720p)
-    163. TransTV (Transcorp)
-    164. TransTV HD
-    165. Tropical Moon Urban TV [Not 24/7]
-    166. U Channel
-    167. UGTV (720p)
-    168. Warner TV
-    169. Warner TV Asia (720p)
-    170. iNews HD
-    171. Хузур ТВ (1080p) [Not 24/7]
+    6. ATV (Turkiye) (1080p)
+    7. Aathavan TV (720p)
+    8. Abadan
+    9. Ahsan TV
+    10. Ajman TV (1080p)
+    11. Al Qamar TV (1080p)
+    12. An Ninh TV HD (1080p)
+    13. Anadolu Net TV (1080p)
+    14. Angel TV Indonesia (720p)
+    15. Ashiil TV (480p)
+    16. Astro Blitar TV (720p)
+    17. Atomic Academy TV (480p)
+    18. Atomic TV (360p)
+    19. Azan TV
+    20. BBC LIFESTYLE
+    21. BN Channel (ChannelFeed)
+    22. BRTV (720p)
+    23. BTV (Channel Feed)
+    24. BTV (V+)
+    25. Baan Baan TV 73
+    26. Balapan HD (1080p)
+    27. Balapan International (1080p)
+    28. Balikpapan TV (720p)
+    29. Banjar TV (720p) [Not 24/7]
+    30. Banten TV
+    31. Batam TV (480p) [Not 24/7]
+    32. Berita Satu
+    33. Berita Satu (DensTV)
+    34. Bir TV (720p)
+    35. Bungo TV
+    36. CNBC Indonesia (ChannelFeed)
+    37. CTV Dla Ciebie TV
+    38. Cao Bằng TV (720p)
+    39. Clan Internacional Americas (1080p) [Geo-blocked]
+    40. DAAI TV
+    41. DAAI TV (Dens)
+    42. DMI TV (576i)
+    43. Dhoho TV
+    44. Dunia Lain
+    45. Eat N Go
+    46. Fajar TV (720p) [Not 24/7]
+    47. Fashion TV
+    48. Ficom Channel
+    49. GTV
+    50. Garuda TV (1080p)
+    51. Garuda TV (Flashcon)
+    52. Hmong Star TV (720p) [Not 24/7]
+    53. Hyder TV (720p)
+    54. I Am Channel (576p)
+    55. Indosiar HD
+    56. Inter TV (1080p)
+    57. Iunior TV (1080p)
+    58. JTV (720p)
+    59. JTV Kediri (1080p) [Not 24/7]
+    60. JTV Madiun
+    61. JTV Malang (480p)
+    62. Jagantara TV
+    63. Jawa Pos TV Jakarta (720p)
+    64. Kilisuci TV
+    65. Kordia TV (1080p)
+    66. La 2
+    67. Lingkar TV
+    68. Love the Planet (1080p)
+    69. MAGNA Channel (DensTV)
+    70. MAGNA TV (ChannelFeed)
+    71. MBG TV (1080p)
+    72. MDTV
+    73. MDTV (DensTV)
+    74. MTV Ridiculousness
+    75. MTV Ridiculousness (United States) LatAm (720p)
+    76. Madani TV (720p)
+    77. Magna Channel (1080p)
+    78. Metro TV
+    79. MetroTV (DensTV)
+    80. MetroTV (Flashcon)
+    81. Myanmar International TV
+    82. Nusantara TV (ChannelFeed)
+    83. Omid e Iran TV
+    84. PKTV (480p)
+    85. Peer TV Sudtirol (1080p)
+    86. RCTV (Indonesia) (720p) [Not 24/7]
+    87. Radio 51 TV
+    88. Rajawali TV
+    89. Rede Impacto Gospel TV (720p)
+    90. Riau TV (1080p) [Not 24/7]
+    91. Rinjani TV
+    92. SMTV (720p)
+    93. Salam TV (720p)
+    94. Sangaji TV (720p)
+    95. SindoNews
+    96. SindoNews (V+)
+    97. Slager TV
+    98. Sriwijaya TV (720p) [Not 24/7]
+    99. Stara TV Bojonegoro (720p)
+    100. Stara TV Jakarta (1080p)
+    101. Stara TV Parahyangan (720p)
+    102. Surau TV (720p)
+    103. Szlagier TV
+    104. TLC HD
+    105. TV Mu (720p) [Not 24/7]
+    106. TVE Internacional America (576p) [Geo-blocked]
+    107. TVE Star (576p)
+    108. TVE Star HD (1080p)
+    109. TVOne (DensTV)
+    110. TVRI
+    111. TVRI (1080i)
+    112. TVRI Aceh (720p)
+    113. TVRI Bali (480p)
+    114. TVRI Bangka Belitung (480p)
+    115. TVRI Bengkulu (480p)
+    116. TVRI Gorontalo (480p)
+    117. TVRI Jakarta (576i) [Not 24/7]
+    118. TVRI Jambi (720p) [Not 24/7]
+    119. TVRI Jawa Tengah (720p)
+    120. TVRI Jawa Timur (720p)
+    121. TVRI Kalimantan Barat (480p)
+    122. TVRI Kalimantan Selatan (720p)
+    123. TVRI Kalimantan Tengah (480p)
+    124. TVRI Kalimantan Timur (720p)
+    125. TVRI Lampung (720p)
+    126. TVRI Maluku (480p)
+    127. TVRI North Sulawesi (1080p)
+    128. TVRI North Sumatra (1080p)
+    129. TVRI Nusa Tenggara Barat (720p)
+    130. TVRI Nusa Tenggara Timur (480p)
+    131. TVRI Papua (480p)
+    132. TVRI Riau
+    133. TVRI Riau (720p) [Not 24/7]
+    134. TVRI Sulawesi Barat (720p)
+    135. TVRI Sulawesi Selatan (480p)
+    136. TVRI Sulawesi Tengah (720p)
+    137. TVRI Sulawesi Tenggara (480p)
+    138. TVRI Sumatera Barat (720p)
+    139. TVRI Sumatera Selatan (480p)
+    140. TVRI West Papua (1080p)
+    141. TVRI Yogyakarta (720p)
+    142. The Indonesia Channel (1080p)
+    143. Trans TV HD (720p)
+    144. Trans7 (Transcorp)
+    145. Trans7 HD
+    146. TransTV (Transcorp)
+    147. TransTV HD
+    148. Tropical Moon Urban TV [Not 24/7]
+    149. U Channel
+    150. UGTV (720p)
+    151. VTV
+    152. Warner TV Asia (720p)
+    153. iNews HD
+    154. Хузур ТВ (1080p) [Not 24/7]
 
   📁 Grup: [Radio] (4 Channel)
   ----------------------------------------
