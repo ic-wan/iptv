@@ -217,8 +217,6 @@ https://op-flashcon-digdayahd-1.dens.tv/h/h12/01.m3u8
 https://cdnjktbpid02.transvision.co.id/riutx01-3f9d9dd6012b7cdd7558fdd44b9a002b/dashx/VHJhbnNUVg/manifest.mpd?signature=ZjUzZjQ3ZjE4YWJhYWY4NzQwNGViNzM5OTNjZTliZTc=&time=77777777777&device_id=mJc04wakrDM1iuQZ16FWpV7TxSc11lhgyE27mIbJN4ReTlt1z9uM
 #EXTINF:-1 tvg-id="Trans7.id" tvg-logo="https://thumbor.prod.vidiocdn.com/-MEB2a6J4sB6SvBDimCb7JYP6WY=/230x230/filters:quality(70)/vidio-web-prod-livestreaming/uploads/livestreaming/square_image/734/131514.png" group-title="Lokal (auto)",Trans7 (Transcorp)
 https://cdnjktbpid02.transvision.co.id/riutx01-3f9d9dd6012b7cdd7558fdd44b9a002b/dashx/VFJBTlM3LW15/manifest.mpd?signature=YzBiZjU3ZWM1MmJhZmQ5MTA1Nzk2YmRjN2JiMWQ1ZWM=\u0026time=77777777777\u0026device_id=YMzez1yKjvSBsa_0jraU0iwHcNb2zq3SnAKXzPxbWK_aUYM85OMn
-#EXTINF:-1 group-title="Lokal (auto)" tvg-id="RajawaliTV.id@SD",Rajawali TV
-https://rtvstream.rtv.co.id:4555/hls/rtv.m3u8
 #EXTINF:-1 tvg-id="GarudaTV.id" group-title="Lokal (auto)",Garuda TV (Flashcon)
 https://op-flashcon-digdayahd-1.dens.tv/h/h10/01.m3u8
 #EXTINF:-1 tvg-id="TVRI.id" tvg-logo="https://iili.io/JmF1S7S.png" group-title="Lokal (auto)" http-referrer="" http-user-agent="",TVRI Riau
@@ -301,8 +299,6 @@ https://d3b0v7fggu5zwm.cloudfront.net/out/v1/3aefa03d32954b678e5faab6daa04b58/in
 https://5bf7b725107e5.streamlock.net/abtv/abtv/playlist.m3u8
 #EXTINF:-1 tvg-id="magna.tv" tvg-logo="https://i.imgur.com/o0DSsY1.png" group-title="Lokal (auto)",MAGNA TV (ChannelFeed)
 https://edge.medcom.id/live-edge/smil:magna.smil/chunklist_w521170343_b1128000_sleng.m3u8
-#EXTINF:-1 tvg-id="IzzahTV.id@SD" tvg-logo="https://i.imgur.com/my7aqLc.png" group-title="Lokal",Izzah tv (480p)
-https://streaming.radiosalamjambi.com/izzahtv.m3u8
 #EXTINF:-1 tvg-id="CNBCIndonesia.id" tvg-logo="https://upload.wikimedia.org/wikipedia/id/3/35/CNBC_Indonesia.png" group-title="Lokal (auto)",CNBC Indonesia (ChannelFeed)
 https://green-night-d2b4.iontv.workers.dev/cnbc.m3u8
 #EXTINF:-1 tvg-id="nsert.id@SD" group-title="Lokal (auto)" tvg-logo="https://images.indihometv.com/images/channels/image_ch_insert.png",!nsert
@@ -383,16 +379,10 @@ https://oitnhls.wns.live/hls/stream.m3u8
 https://5bf7b725107e5.streamlock.net/bungotv/bungotv/playlist.m3u8
 #EXTINF:-1 tvg-id="auto.banten.tv" group-title="Lokal (auto)",Banten TV
 https://5bf7b725107e5.streamlock.net/bantentv/bantentv/playlist.m3u8
-#EXTINF:-1 tvg-id="RadioKitaTV.id@SD" tvg-logo="https://i.imgur.com/Dz3BzBe.png" group-title="Lokal",Radio kita tv (1080p)
-https://streaming.yufid.com/hls/radiokitatv.m3u8
 #EXTINF:-1 group-title="Lokal (auto)" tvg-id="BatamTV.id@SD",Batam TV (480p) [Not 24/7]
 http://122.248.43.242:1935/BATAMTV/_definst_/myStream/playlist.m3u8
 #EXTINF:-1 group-title="Lokal (auto)" tvg-id="SriwijayaTV.id@SD",Sriwijaya TV (720p) [Not 24/7]
 https://sriwijayatv.siar.us/live/sriwijayatv.m3u8
-#EXTINF:-1 tvg-id="MyanmarInternationalTV.mm@SD" tvg-logo="https://i.imgur.com/ClmWqE5.png" group-title="Lokal (auto)",Myanmar International TV
-https://mrtvott.com/cache/MITV/master.m3u8
-#EXTINF:-1 tvg-id="BirTV.tr@SD" tvg-logo="https://birtv.tv/assets/upload/637f83951df60.png" group-title="Lokal (auto)",Bir TV (720p)
-https://edge.taksimbilisim.com/birtv/bant1/playlist.m3u8
 #EXTINF:-1 group-title="Lokal (auto)" tvg-id="JogjaTV.id@SD",Jogja TV (720p) [Not 24/7]
 https://stream.jogjatv.co.id/jtvlive/stream/index.m3u8
 #EXTINF:-1 tvg-id="Indosiar.id" tvg-logo="https://thumbor.prod.vidiocdn.com/0plBZ7Gso7gNBJxid9ksA8HMGxc=/230x230/filters:quality(70)/vidio-web-prod-livestreaming/uploads/livestreaming/square_image/205/54ab19.png" group-title="Lokal (auto)",Indosiar HD
@@ -447,8 +437,6 @@ https://astatv.karaa.web.id/api/s/77.m3u8
 https://astatv.karaa.web.id/api/s/2667.m3u8
 #EXTINF:-1 tvg-id="AshiilTV.id@SD" tvg-logo="https://i.imgur.com/bTktkcr.png" group-title="Lokal (auto)",Ashiil TV (480p)
 https://astatv.karaa.web.id/api/s/i10004.m3u8
-#EXTINF:-1 tvg-id="i10005" tvg-name="Astro Blitar TV" tvg-logo="https://astatv.karaa.web.id/logo/i10005.png" group-title="Lokal (auto)",Astro Blitar TV
-https://astatv.karaa.web.id/api/s/i10005.m3u8
 #EXTINF:-1 tvg-id="berita.satu" tvg-logo="https://i.imgur.com/o0DSsY1.png" group-title="Lokal (auto)",Berita Satu (DensTV)
 https://astatv.karaa.web.id/api/s/5474.m3u8
 #EXTINF:-1 tvg-id="5477" tvg-name="Cooking TV" tvg-logo="https://astatv.karaa.web.id/logo/5477.png" group-title="Lokal (auto)",Cooking TV
@@ -665,14 +653,8 @@ https://astatv.karaa.web.id/api/s/5981.m3u8
 https://astatv.karaa.web.id/api/s/6433.m3u8
 #EXTINF:-1 tvg-id="6098" tvg-name="X-Factor: Das Unfassbare" tvg-logo="https://astatv.karaa.web.id/api/lg?t=ru1rv83rbucoOK2Y5-UbJTGxiEJTmWcishHeYvc0-of40_1qhCN8W0IDLbchMkGMvspSPm51f3T7ZuwW4ZwimlWvitLKmvlsCDyG-uHjaXBNPjMa4bQTrdQKTOe1sgGh9b5PocbPrtVPV656gPI" group-title="Lokal (auto)",X-Factor: Das Unfassbare
 https://astatv.karaa.web.id/api/s/6098.m3u8
-#EXTINF:-1 tvg-id="BandungTV.id@SD" tvg-logo="https://i.postimg.cc/JzqSzcj9/200px-Logo-bdg-tv-2016.png" group-title="Lokal (auto)",Bandung TV (360p)
-https://astatv.karaa.web.id/api/s/156.m3u8
 #EXTINF:-1 tvg-id="BMSTV.id@SD" tvg-logo="https://i.imgur.com/snMxng5.png" group-title="Lokal",Banyumas tv (720p) [not 24/7]
 https://5bf7b725107e5.streamlock.net/bmstv/bmstv/playlist.m3u8
-#EXTINF:-1 tvg-id="AnNinhTV.vn@HD" tvg-logo="https://static.wikia.nocookie.net/logos/images/1/1a/ANTV_2023.png/revision/latest/scale-to-width-down/512?path-prefix=vi" group-title="Lokal (auto)",An Ninh TV HD (1080p)
-https://freem3u.xyz/api/live/play.m3u8?vid=20
-#EXTINF:-1 tvg-id="auto.jagantara.tv" tvg-logo="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgfteWJfFkgoXCdpfYUDTjsWfDDE65AM5-h4xeHu7atO_kzgNT6RPKMktg3QZzKtn4_9DxuX9TGAE0ocyBKIk_OwSfmlSZwLJzsXdXWZgpUtA3rafn0ndogOEck4wvAXWTZ3QhR8KL_fiaMsSoAsMHGz6kSf0MTrRnM8dvMwVotKXjErQWZG630DZiTorw/s16000-rw/Jagantara-TV-Milik-Siapa-Tiba-tiba-Muncul-Channel-Baru-Bikin-Penasaran.jpg" group-title="Lokal (auto)",Jagantara TV
-https://flv.intechmedia.net/live/ch119.m3u8?
 #EXTINF:-1 tvg-id="6076" tvg-name="BBC Lifestyle" tvg-logo="https://astatv.karaa.web.id/api/lg?t=1RzKKiwmS41Naw_8qwfg3jXwXWC_awQ909vw6ODRtvlj2fop3Xc7CP4hnJ0FwYbMUtbG1pJy21DG-qD4fngUKlb8K8mYSVJKwbzUfSIfqjGO5Ef4oqV0PzJQ1BI60utu3FmDROW1lrFBWbWtWtRTeJdchEgmMI8z4lX7BMiqXI__IJo" group-title="Lokal (auto)",BBC Lifestyle
 https://astatv.karaa.web.id/api/s/6076.m3u8
 #EXTINF:-1 tvg-id="6822" tvg-name="BET Cinema" tvg-logo="https://astatv.karaa.web.id/api/lg?t=40dveztVVehW_dc2GEtjTf19_5lIRyaEYxheUc1fD2o8hwj4RKB-ihsYYUVqi7bvpMc1t4n3jvEMKjT797CuhByQdc8BfptZYLWYMrklkbd6mEm6Hg9uzYyisE-_UyuQLTQh3snTA273MVT5WkkHrydcnrTVd6zfGb9uKDDn8Hn6wPE" group-title="Lokal (auto)",BET Cinema
@@ -689,3 +671,65 @@ https://astatv.karaa.web.id/api/s/7027.m3u8
 https://astatv.karaa.web.id/api/s/5635.m3u8
 #EXTINF:-1 tvg-id="5741" tvg-name="Pluto TV KFOOD" tvg-logo="https://astatv.karaa.web.id/api/lg?t=FulwBQI3evtDXaz5tLyMJLu3zcOAtbgfXTHg3plzhAvfzztoBInvdIv2DLM0qtSyDJ2us6RWoq_xwSYfjTooPIORjLSfx-gxoPZWayImItzO1IfXHYjP3LWZZvNqHfKQtqnwuSE3EcaX7yk-RQ_ugjtVrGz_" group-title="Lokal (auto)",Pluto TV KFOOD
 https://astatv.karaa.web.id/api/s/5741.m3u8
+#EXTINF:-1 group-title="Lokal (auto)" tvg-id="RiauTV.id@SD",Riau TV (1080p) [Not 24/7]
+http://122.248.43.242:1935/RIAUTV/_definst_/myStream/playlist.m3u8
+#EXTINF:-1 tvg-id="RCTI.id" tvg-logo="https://thumbor.prod.vidiocdn.com/9c-sEWp6Du7DoWDn56cjma0gMpY=/230x230/filters:quality(70)/vidio-web-prod-livestreaming/uploads/livestreaming/square_image/665/337c4d.png" group-title="Lokal (auto)",RCTI (Vision+)
+https://astatv.karaa.web.id/api/s/6.m3u8
+#EXTINF:-1 tvg-id="SCTV.id" tvg-logo="https://thumbor.prod.vidiocdn.com/kH-K9J4cROqL0TZrAyQhw7P5pBk=/230x230/filters:quality(70)/vidio-web-prod-livestreaming/uploads/livestreaming/square_image/204/4e9f5c.png" group-title="Lokal (auto)",SCTV HD
+https://astatv.karaa.web.id/api/s/871.m3u8
+#EXTINF:-1 tvg-id="MNCTV.id" tvg-logo="https://thumbor.prod.vidiocdn.com/H-nyot3OCOIHY7qtKmguKyIUeBw=/230x230/filters:quality(70)/vidio-web-prod-livestreaming/uploads/livestreaming/square_image/870/ca65b5.png" group-title="Lokal (auto)",MNC TV (Vision+)
+https://astatv.karaa.web.id/api/s/9.m3u8
+#EXTINF:-1 tvg-id="10" tvg-name="GTV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=SwkNmssWqHOJFLCr5qfYIRGh1dAHg-Oxyrla2IFb0KujDUgFZxjet1EWl_dXU469ElGPfG8QjFQExaEN_dqiWLzDjQnUIWu81wC5AGQz6RSBQPb5bBRNnCOUngvZib-_EOuRIpItWHSQSFDA21l-_Ct5Ipm543hGNN30D7N2rqi7AxkaXyQmZg4tyhB61tmiD3Kb-kwMtLcQa2_X5zZ2mE2RKuO0mmhg9MwTnQCKflA" group-title="Lokal (auto)",GTV
+https://astatv.karaa.web.id/api/s/10.m3u8
+#EXTINF:-1 tvg-id="JakTV.id" tvg-logo="https://www.visionplus.id/images/repository/598/598-LOGO-m.png" group-title="Lokal (auto)",JAKTV (Vision +)
+https://astatv.karaa.web.id/api/s/23.m3u8
+#EXTINF:-1 tvg-id="5491" tvg-name="INSERT" tvg-logo="https://astatv.karaa.web.id/logo/5491.png" group-title="Lokal (auto)",INSERT
+https://astatv.karaa.web.id/api/s/5491.m3u8
+#EXTINF:-1 tvg-id="WarnerTVAsia.us@SD" group-title="Lokal (auto)" tvg-logo="https://images.indihometv.com/assets/88_WARNER_2025_03_17_15_11_51.png",Warner TV
+http://aflaxtv.xyz:8080/F33848/cbd9779b/157594
+#EXTINF:-1 tvg-id="6259" tvg-name="Star Trek Movies" tvg-logo="https://astatv.karaa.web.id/api/lg?t=8tVrINt6rMNLFfu9x2aHLOwmhwHmi_AfsCcWp_NX0IJ18TlsuaalSrjx0FKFLjJO2Ob7FGicUqfWI6xz58UF9mmi5MO3nqdEQYSxYJQEHfmyeqbgKXnvGaQ315TxcoNSczYOr9SGz3XJrZZo5Vfps2djaiIa" group-title="Lokal (auto)",Star Trek Movies
+https://astatv.karaa.web.id/api/s/6259.m3u8
+#EXTINF:-1 tvg-id="5491" tvg-name="INSERT" tvg-logo="https://astatv.karaa.web.id/logo/5491.png" group-title="Lokal (auto)",INSERT
+https://astatv.karaa.web.id/api/s/5491.m3u8
+#EXTINF:-1 tvg-id="auto.mnctv" tvg-logo="https://raw.githubusercontent.com/apistech/project/refs/heads/main/logo/imageCir_MNC-180x180_2025_11_06_13_06_02.jpg" group-title="Lokal (auto)",MNCTV
+https://astatv.karaa.web.id/api/s/9.m3u8
+#EXTINF:-1 tvg-id="6566" tvg-name="Rex, chien flic" tvg-logo="https://astatv.karaa.web.id/api/lg?t=1YVsg2JTvX_C-tQ6GyjDXMKisVs9TN5UXz_5FLapLGZKFMupI8buTmkPJDb4hacImRUbA2lCaSMIW68OBng0Mde2NkTT7Fn8ylneACYgIeT1wGh-QsmOStkMrMp8wwZV8hHPZruHBLXe9PA3NnFzxQuPQ6GAEiz1flQmPw" group-title="Lokal (auto)",Rex, chien flic
+https://astatv.karaa.web.id/api/s/6566.m3u8
+#EXTINF:-1 tvg-id="6477" tvg-name="Series made in Spain de Pluto TV" tvg-logo="https://astatv.karaa.web.id/api/lg?t=hg6SpYUkfg6jTvoOkRVE5E6ZW-TAkgFSmXIyc7x67UdaaLp3xTY1jP2d30Ggu6Zi113-1Hq5vOt28LB37cIjWMPEm2A5EKo9scD8XXRXzH0XVcXq9kKT9lWh8XB8xa2tmCTDAjcM6CSgTklr2UlsIi9ZO9oh48jx7Ei37w" group-title="Lokal (auto)",Series made in Spain de Pluto TV
+https://astatv.karaa.web.id/api/s/6477.m3u8
+#EXTINF:-1 tvg-id="WarnerTVAsia.us@SD" group-title="Lokal (auto)" tvg-logo="https://images.indihometv.com/assets/88_WARNER_2025_03_17_15_11_51.png",Warner TV
+http://aflaxtv.xyz:8080/F33848/cbd9779b/157594
+#EXTINF:-1 tvg-id="IMC.id" tvg-name="" tvg-logo="https://raw.githubusercontent.com/apistech/project/refs/heads/main/logo/image_ch_imc.png" group-title="Lokal (auto)",Indonesia Movie Channel (Vision+)
+http://aflaxtv.xyz:8080/F33848/cbd9779b/264769
+#EXTINF:-1 tvg-id="RadarTasikmalayaTV.id@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/1/1a/Logo_Radar_Tasikmalaya_TV.png" group-title="Lokal",Radar tasikmalaya tv (720p) [not 24/7]
+https://v2.siar.us/radartasikmalaya/live/playlist.m3u8
+#EXTINF:-1 tvg-id="PadangTV.id@SD" tvg-logo="https://i.imgur.com/EL2BfxY.png" group-title="Lokal",Padang tv (720p) [not 24/7]
+http://122.248.43.242:1935/PADANGTV/_definst_/myStream/playlist.m3u8
+#EXTINF:-1 tvg-id="balapan.international" tvg-logo="https://i.imgur.com/o0DSsY1.png" group-title="Lokal (auto)",Balapan International (1080p)
+https://live-3.otcnet.ru/Balapan/index.m3u8
+#EXTINF:-1 tvg-id="5543" tvg-name="Empeños a lo bestia" tvg-logo="https://astatv.karaa.web.id/api/lg?t=i73tR59z517unj0_iaeNyWKObV9CJ_sO2XdrGQ8udKDpmn3L2S_943TAcakfOou8OXZzPWoJP0wdNtFuBV7mOe69f_Mv3gcGgDPhImZK56FiVxLKUmeBhyq0utf-LVG3MJtVlJsiBjBzlCXiW-oHwb8XSpF-" group-title="Lokal (auto)",Empeños a lo bestia
+https://astatv.karaa.web.id/api/s/5543.m3u8
+#EXTINF:-1 tvg-id="5527" tvg-name="MasterChef México" tvg-logo="https://astatv.karaa.web.id/api/lg?t=qjJyrm8CdJGpqg7bt_sNbA_raWbi40mkm1HKKueEosuYiKrTvBWv-cRT-w6l_iXpdxqxuyeIbVb0I55io5NqRIJdyUEjNlh7Kmk4f-yiYEMaDd-ImFN5-pDwG65XLHB5coS0nv-jJuOQNkQLMsHwdaxQ5mm939R5nbBA3wbF2KNpVhk" group-title="Lokal (auto)",MasterChef México
+https://astatv.karaa.web.id/api/s/5527.m3u8
+#EXTINF:-1 tvg-id="6102" tvg-name="Red Shoe Diaries" tvg-logo="https://astatv.karaa.web.id/api/lg?t=wurfjBIaow06I-LNIAt4juQpzn62QTd4oGA2gxjFgumpBTgAy12VzHOilGN-7XyArtVepgLqyDAXrYVINHhIPuDmD-LIKLrKPEdl4g6D-2mGjzMD6X0iuCZ23aCBiKYvb97dJE1Ig8AdNdu9rigLRi99KmxR" group-title="Lokal (auto)",Red Shoe Diaries
+https://astatv.karaa.web.id/api/s/6102.m3u8
+#EXTINF:-1 tvg-id="5700" tvg-name="Pluto TV Investigação" tvg-logo="https://astatv.karaa.web.id/api/lg?t=fA_mPWVLWalgUSg12nH45KykqdvcFIgf3s3v2uiXi-4UXTUr-9rnSyVPqkadueWkU1KT9dn6xLbg-FVEG1bohbGlZOeiBJRtVSNpUv55Rlzbip30OcFS3zZOlCQ-uH2uXpeQVZVSIlj2V4M0wKa0lXTROkQX" group-title="Lokal (auto)",Pluto TV Investigação
+https://astatv.karaa.web.id/api/s/5700.m3u8
+#EXTINF:-1 tvg-id="6067" tvg-name="Pluto TV Crime" tvg-logo="https://astatv.karaa.web.id/api/lg?t=eI1bPMyMR1uhghOXivLo0gdckTSs2CfAXYou3-1H2CAWjWkWVIfKzMuGndCaVYJ2zKmmro0ejhJTvNOnvjkwqciH8a2Y4ldm4KR7ilWf31iisecdJphZYf9mb2qZOCmb0jQG7hZIueDOjU7bDlbPPxoVEsS-" group-title="Lokal (auto)",Pluto TV Crime
+https://astatv.karaa.web.id/api/s/6067.m3u8
+#EXTINF:-1 group-title="Lokal (auto)" tvg-id="RiauTV.id@SD",Riau TV (1080p) [Not 24/7]
+http://122.248.43.242:1935/RIAUTV/_definst_/myStream/playlist.m3u8
+#EXTINF:-1 tvg-id="JakTV.id" tvg-logo="https://www.visionplus.id/images/repository/598/598-LOGO-m.png" group-title="Lokal (auto)",JAKTV (Vision +)
+https://astatv.karaa.web.id/api/s/23.m3u8
+#EXTINF:-1 tvg-id="BNChannel.id" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/5/54/BN_Channel.png" group-title="Lokal (auto)",BN Channel (ChannelFeed)
+https://flv.intechmedia.net/live/ch112.m3u8?
+#EXTINF:-1 tvg-id="timor.tv" tvg-logo="https://i.imgur.com/o0DSsY1.png" group-title="Lokal (auto)",Timor TV
+http://122.248.43.242:1935/TIMORTV/_definst_/myStream/playlist.m3u8
+#EXTINF:-1 tvg-id="280" tvg-name="AXN" tvg-logo="https://astatv.karaa.web.id/api/lg?t=nhI7_AXyk14doi9wL2u-qEp7afGoS5f6OPlQJ5pLjfXEXeyksvTH00MBLgaxPU5m2vEjqOu3521OGhww-9AHdwn29ItBiCplygwczpp4vTC5QDynraZzUPJTEZpkNRqOmC3QdxbISZY6MDvXMkBUJYBXmVOC20ezpGsfGMEVC3_rew7iEZfUYQXzTf0c7BGimg_OUk6WPMeQkQig9cdkJQTWrpe1hvAUUA" group-title="Lokal (auto)",AXN
+https://astatv.karaa.web.id/api/s/280.m3u8
+#EXTINF:-1 tvg-id="CNNIndonesia.id" tvg-logo="https://cdn.cnnindonesia.com/cnnid/images/logo_cnn_fav.png?v=10.15.2" group-title="Lokal (auto)",CNN Indonesia (ChannelFeed)
+https://video.detik.com/livecnn/smil:cnntv/playlist.m3u8
+#EXTINF:-1 tvg-id="i10002" tvg-name="AKTV" tvg-logo="https://astatv.karaa.web.id/logo/i10002.png" group-title="Lokal (auto)",AKTV
+https://astatv.karaa.web.id/api/s/i10002.m3u8
+#EXTINF:-1 tvg-id="6259" tvg-name="Star Trek Movies" tvg-logo="https://astatv.karaa.web.id/api/lg?t=8tVrINt6rMNLFfu9x2aHLOwmhwHmi_AfsCcWp_NX0IJ18TlsuaalSrjx0FKFLjJO2Ob7FGicUqfWI6xz58UF9mmi5MO3nqdEQYSxYJQEHfmyeqbgKXnvGaQ315TxcoNSczYOr9SGz3XJrZZo5Vfps2djaiIa" group-title="Lokal (auto)",Star Trek Movies
+https://astatv.karaa.web.id/api/s/6259.m3u8
