@@ -2,8 +2,8 @@ name: Update IPTV Playlist & EPG
 
 on:
   schedule:
-    # Dijalankan setiap hari sekali pada jam 02:00 UTC (Jam 09:00 Pagi WIB)
-    - cron: '0 2 * * *'
+    # Dijalankan setiap 7 hari sekali pada jam 16:00 UTC (Jam 23:00 WIB)
+    - cron: '0 16 * * 5'
   workflow_dispatch:
 
 jobs:
