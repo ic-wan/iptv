@@ -2,7 +2,7 @@ name: Update YouTube IPTV
 
 on:
   schedule:
-    - cron: '0 */3 * * *' # Berjalan setiap 3 jam
+    - cron: '0 15 * * 5' # Berjalan setiap jumat jam 22.00 WIB
   workflow_dispatch:
 
 jobs:
