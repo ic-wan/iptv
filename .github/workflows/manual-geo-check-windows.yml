@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  geo-check:
+  geo-check-windows:
     runs-on: [self-hosted, Windows, X64]
     timeout-minutes: 45
     steps:
@@ -31,39 +31,32 @@ jobs:
         with:
           ref: ${{ inputs.playlist_ref }}
 
-      - name: Run read-only geo-lock diagnostic
+      - name: Run read-only Indonesia probe
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         env:
           IPTV_TIMEOUT: ${{ inputs.timeout_seconds }}
         run: |
           $ErrorActionPreference = "Stop"
           $timeout = [Math]::Max(3, [Math]::Min([int]$env:IPTV_TIMEOUT, 60))
-          $playlist = "ich-iptv.m3u"
-          if (-not (Test-Path $playlist)) { throw "ich-iptv.m3u tidak ditemukan pada ref yang dipilih." }
-
           $entries = @()
           $current = $null
-          foreach ($raw in Get-Content -LiteralPath $playlist -Encoding UTF8) {
+          foreach ($raw in Get-Content -LiteralPath "ich-iptv.m3u" -Encoding UTF8) {
             $line = $raw.Trim()
             if ($line.StartsWith("#EXTINF:")) {
               if ($null -ne $current -and $current.url) { $entries += $current }
-              $name = ($line -split ",", 2)[-1].Trim()
-              $current = [ordered]@{ name = $name; url = $null }
+              $current = [ordered]@{ name = ($line -split ",", 2)[-1].Trim(); url = $null }
             } elseif ($null -ne $current -and $line -and -not $line.StartsWith("#") -and -not $current.url) {
               $current.url = $line
             }
           }
           if ($null -ne $current -and $current.url) { $entries += $current }
-          if ($entries.Count -eq 0) { throw "Playlist tidak memiliki entri EXTINF dengan URL." }
+          if ($entries.Count -eq 0) { throw "Playlist tidak memiliki entri valid." }
 
           $results = @()
           $index = 0
           foreach ($entry in $entries) {
             $index++
-            $status = 0
-            $ctype = ""
-            $verdict = "network_error"
-            $detail = ""
+            $status = 0; $ctype = ""; $verdict = "network_error"; $detail = ""
             $safeUrl = $entry.url
             try {
               $uri = [Uri]$entry.url
@@ -78,17 +71,14 @@ jobs:
               $sample = [string]$response.Content
               if ($ctype -match "text/html" -or $sample -match "^\s*<!doctype\s+html|^\s*<html") { $verdict = "html_interstitial" }
               elseif ($ctype -match "json" -or $sample -match "^\s*[\{\[]") { $verdict = "json_response" }
-              elseif ($sample -match "^\s*#EXTM3U") { $verdict = "hls_manifest" }
-              elseif ($sample -match "<MPD(?:\s|>)") { $verdict = "dash_manifest" }
+              elseif ($ctype -match "mpegurl" -or $sample -match "^\s*#EXTM3U") { $verdict = "hls_manifest" }
+              elseif ($ctype -match "dash\+xml" -or $sample -match "<MPD(?:\s|>)") { $verdict = "dash_manifest" }
               elseif ($ctype -match "^(video|audio)/") { $verdict = "media_response" }
               else { $verdict = "ambiguous_2xx" }
             } catch {
               $detail = $_.Exception.Message
               if ($_.Exception.Response) {
-                try {
-                  $status = [int]$_.Exception.Response.StatusCode
-                  $ctype = [string]$_.Exception.Response.Headers["Content-Type"]
-                } catch {}
+                try { $status = [int]$_.Exception.Response.StatusCode; $ctype = [string]$_.Exception.Response.Headers["Content-Type"] } catch {}
                 if ($status -in 401,403,451) { $verdict = "blocked_or_auth" }
                 elseif ($status -in 404,410) { $verdict = "not_found" }
                 elseif ($status -ge 500) { $verdict = "server_error" }
@@ -96,40 +86,129 @@ jobs:
               }
               if ($detail.Length -gt 180) { $detail = $detail.Substring(0,180) }
             }
-            $results += [pscustomobject]@{
-              checked_at_utc = (Get-Date).ToUniversalTime().ToString("o")
-              index = $index
-              channel = $entry.name
-              url_without_query = $safeUrl
-              http_status = $status
-              content_type = $ctype
-              verdict = $verdict
-              detail = $detail
-            }
+            $results += [pscustomobject]@{ index=$index; channel=$entry.name; url_without_query=$safeUrl; http_status=$status; content_type=$ctype; verdict=$verdict; detail=$detail }
             Write-Host "[$index/$($entries.Count)] $($entry.name): HTTP $status $verdict"
           }
-
           $results | Export-Csv -LiteralPath "geo-check-windows.csv" -NoTypeInformation -Encoding UTF8
-          $summary = @{}
-          foreach ($item in $results) {
-            if (-not $summary.ContainsKey($item.verdict)) { $summary[$item.verdict] = 0 }
-            $summary[$item.verdict]++
-          }
-          [ordered]@{
-            checked_at_utc = (Get-Date).ToUniversalTime().ToString("o")
-            runner_os = "Windows self-hosted"
-            playlist_entries = $entries.Count
-            summary = $summary
-          } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath "geo-check-summary.json" -Encoding UTF8
-          Write-Host ("GEO_CHECK_SUMMARY=" + ($summary | ConvertTo-Json -Compress))
-          Write-Host "Read-only diagnostic complete; playlist, archive and state were not modified."
+          Write-Host "Windows Indonesia probe completed: $($entries.Count) entries."
 
-      - name: Upload diagnostic report
+      - name: Upload Windows probe
         uses: actions/upload-artifact@v4
         with:
-          name: iptv-geo-check-windows-${{ github.run_id }}
-          path: |
-            geo-check-windows.csv
-            geo-check-summary.json
+          name: geo-check-windows
+          path: geo-check-windows.csv
+          if-no-files-found: error
+          retention-days: 14
+
+  geo-check-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout selected playlist ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.playlist_ref }}
+
+      - name: Run outside-Indonesia reference probe
+        env:
+          IPTV_TIMEOUT: ${{ inputs.timeout_seconds }}
+        run: |
+          python - <<'PY'
+          import csv, os, re, urllib.error, urllib.request
+          timeout = max(3, min(int(os.environ["IPTV_TIMEOUT"]), 60))
+          lines = open("ich-iptv.m3u", encoding="utf-8-sig").read().splitlines()
+          entries, current = [], None
+          for raw in lines:
+              line = raw.strip()
+              if line.startswith("#EXTINF:"):
+                  if current and current["url"]: entries.append(current)
+                  current = {"name": line.split(",", 1)[-1].strip(), "url": ""}
+              elif current and line and not line.startswith("#") and not current["url"]:
+                  current["url"] = line
+          if current and current["url"]: entries.append(current)
+          rows = []
+          for index, entry in enumerate(entries, 1):
+              url = entry["url"]
+              safe = re.sub(r"([?&])[^=&#]+=[^&#]*", r"\1[redacted]", url)
+              status, ctype, verdict, detail = 0, "", "network_error", ""
+              req = urllib.request.Request(url, headers={
+                  "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36",
+                  "Accept": "*/*"
+              })
+              try:
+                  with urllib.request.urlopen(req, timeout=timeout) as response:
+                      status = response.status
+                      ctype = response.headers.get("Content-Type", "")
+                      sample = response.read(4096)
+                  text = sample.lstrip().lower()
+                  if "text/html" in ctype.lower() or text.startswith((b"<!doctype html", b"<html")): verdict = "html_interstitial"
+                  elif "json" in ctype.lower() or text.startswith((b"{", b"[")): verdict = "json_response"
+                  elif "mpegurl" in ctype.lower() or text.startswith(b"#extm3u"): verdict = "hls_manifest"
+                  elif "dash+xml" in ctype.lower() or b"<mpd" in text[:512]: verdict = "dash_manifest"
+                  elif ctype.lower().startswith(("video/", "audio/")): verdict = "media_response"
+                  else: verdict = "ambiguous_2xx"
+              except urllib.error.HTTPError as exc:
+                  status, ctype = exc.code, exc.headers.get("Content-Type", "")
+                  verdict = "blocked_or_auth" if status in (401,403,451) else ("not_found" if status in (404,410) else ("server_error" if status >= 500 else "http_error"))
+                  detail = str(exc)[:180]
+              except Exception as exc:
+                  detail = str(exc)[:180]
+              rows.append({"index":index,"channel":entry["name"],"url_without_query":safe,"http_status":status,"content_type":ctype,"verdict":verdict,"detail":detail})
+              print(f"[{index}/{len(entries)}] {entry['name']}: HTTP {status} {verdict}")
+          with open("geo-check-reference.csv","w",newline="",encoding="utf-8") as handle:
+              writer = csv.DictWriter(handle,fieldnames=rows[0].keys() if rows else ["index","channel","url_without_query","http_status","content_type","verdict","detail"])
+              writer.writeheader(); writer.writerows(rows)
+          PY
+
+      - name: Upload reference probe
+        uses: actions/upload-artifact@v4
+        with:
+          name: geo-check-reference
+          path: geo-check-reference.csv
+          if-no-files-found: error
+          retention-days: 14
+
+  compare:
+    needs: [geo-check-windows, geo-check-reference]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download both probe reports
+        uses: actions/download-artifact@v4
+        with:
+          path: reports
+
+      - name: Compare results
+        run: |
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          windows = {r["index"]: r for r in csv.DictReader(open("reports/geo-check-windows/geo-check-windows.csv", encoding="utf-8-sig"))}
+          reference = {r["index"]: r for r in csv.DictReader(open("reports/geo-check-reference/geo-check-reference.csv", encoding="utf-8-sig"))}
+          playable = {"hls_manifest", "dash_manifest", "media_response"}
+          rows = []
+          for index, local in windows.items():
+              remote = reference.get(index, {})
+              candidate = local["verdict"] in playable and remote.get("verdict") == "blocked_or_auth"
+              rows.append({
+                  "index": index, "channel": local["channel"],
+                  "windows_status": local["http_status"], "windows_verdict": local["verdict"],
+                  "github_status": remote.get("http_status", ""),
+                  "github_verdict": remote.get("verdict", ""),
+                  "geo_lock_candidate": "YES" if candidate else "NO",
+                  "decision_note": "Indonesia succeeds, GitHub-hosted outside-region request blocked; verify provider/auth policy before registry" if candidate else ""
+              })
+          with open("geo-lock-candidates.csv","w",newline="",encoding="utf-8") as handle:
+              writer=csv.DictWriter(handle,fieldnames=rows[0].keys() if rows else ["index","channel","windows_status","windows_verdict","github_status","github_verdict","geo_lock_candidate","decision_note"])
+              writer.writeheader(); writer.writerows(rows)
+          count=sum(row["geo_lock_candidate"]=="YES" for row in rows)
+          print(f"GEO_LOCK_CANDIDATES={count}")
+          print("Candidates are not auto-added to geo_lock.txt; verify authentication/provider policy first.")
+          PY
+
+      - name: Upload comparison report
+        uses: actions/upload-artifact@v4
+        with:
+          name: geo-lock-comparison
+          path: geo-lock-candidates.csv
           if-no-files-found: error
           retention-days: 14
