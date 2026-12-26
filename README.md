@@ -6,7 +6,8 @@ Sistem otomatisasi pembaruan playlist IPTV dan EPG Indonesia yang berjalan secar
 ## 🚀 Arsitektur Pipeline
 
 1. **Grabber Pintar & Filter Keyword (`grab_indo_m3u.py`)**
-   - Mengambil sumber M3U nasional dan regional yang dikurasi di `m3u_source.txt`, termasuk sumber iptv-org dan Open TV Atlas.
+   - Menjalankan `discover_m3u_sources.py` untuk mencari repositori publik bertema IPTV Indonesia/Indo, lalu memeriksa isi playlist sebelum menyimpan sumber baru.
+   - Menggabungkan sumber M3U nasional dan regional terkurasi di `m3u_source.txt` dengan hasil discovery di `m3u_discovered.txt`.
    - Menyaring kandidat berdasarkan `tvg-country`, akhiran `.id` pada `tvg-id`, nama stasiun yang dikenal, dan kata kunci berbatas kata.
    - Kategori `Lokal` dicadangkan untuk stasiun nasional utama; channel Indonesia lainnya masuk `Lokal (auto)`. Channel asing yang sebelumnya salah masuk grup lokal dipindahkan ke `Uncategorized`, bukan dihapus.
 
@@ -39,7 +40,8 @@ Sistem otomatisasi pembaruan playlist IPTV dan EPG Indonesia yang berjalan secar
 - `List_program.txt` — Laporan rekapitulasi daftar channel dan grup.
 - `keyword.txt` — Konfigurasi kata kunci pencarian channel.
 - `blacklist_program.txt` — Daftar hitam channel/program yang ingin diabaikan.
-- `m3u_source.txt` — Daftar tautan sumber M3U eksternal.
+- `m3u_source.txt` — Daftar sumber M3U eksternal terkurasi.
+- `m3u_discovered.txt` — Sumber M3U baru hasil pencarian repositori publik dan pemeriksaan isi playlist.
 - `youtube_source.txt` — Daftar tautan sumber playlist/live stream YouTube.
 - `epg_source.txt` — Daftar tautan atau sumber data EPG eksternal.
 - `stream_health_state.json` — Riwayat kegagalan keras stream agar link tidak langsung diarsipkan akibat satu kegagalan.
