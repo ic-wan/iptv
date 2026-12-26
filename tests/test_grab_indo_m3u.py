@@ -71,6 +71,25 @@ class IndonesianGrabberTests(unittest.TestCase):
                 updated = grab_indo_m3u.set_existing_local_group(entry, [])
                 self.assertIn(f'group-title="{expected_group}"', updated[0])
 
+    def test_additional_foreign_names_override_misleading_indonesian_ids(self):
+        cases = [
+            ("Iunior TV (1080p)", "International"),
+            ("Cao Bằng TV (720p)", "International"),
+            ("Love the Planet (1080p)", "International"),
+            ("Inter TV (1080p)", "International"),
+            ("A Para (1080p)", "International"),
+            ("MaEzer Semay TV (1080p)", "International"),
+            ("Radio 51 TV", "International"),
+        ]
+        for name, expected_group in cases:
+            with self.subTest(name=name):
+                entry = [
+                    f'#EXTINF:-1 tvg-country="ID" group-title="Lokal (auto)",{name}',
+                    "https://example.test/foreign.m3u8",
+                ]
+                updated = grab_indo_m3u.set_existing_local_group(entry, [])
+                self.assertIn(f'group-title="{expected_group}"', updated[0])
+
     def test_foreign_kids_channel_moves_to_kids_group(self):
         entry = [
             '#EXTINF:-1 tvg-id="MoonbugKids.uk@SD" group-title="Lokal (auto)",Moonbug Kids',
