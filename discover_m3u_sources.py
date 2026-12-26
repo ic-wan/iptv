@@ -76,10 +76,10 @@ def is_indonesian_playlist(content):
 
 
 def merge_sources(existing, found, limit):
-    """Keep previously accepted sources first; append new unique sources up to the cap."""
+    """Prioritize freshly validated sources, then retain prior sources as fallback."""
     merged = []
     seen = set()
-    for url in list(existing) + sorted(found):
+    for url in sorted(found) + list(existing):
         if url and url not in seen:
             seen.add(url)
             merged.append(url)
