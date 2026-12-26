@@ -239,7 +239,15 @@ class IndonesianGrabberTests(unittest.TestCase):
             '#EXTINF:-1 group-title="Youtube",Fresh',
             "https://example.test/fresh.m3u8",
         ]]
-        for status in (None, {"ok": 0, "failed": 3, "expanded": 3}):
+        for status in (
+            None,
+            {"ok": 0, "failed": 3, "expanded": 3},
+            {"ok": 1, "expanded": 1},
+            {"ok": 1, "failed": 0},
+            {"ok": 1, "failed": -1, "expanded": 1},
+            {"ok": True, "failed": 0, "expanded": 1},
+            {"ok": "1", "failed": 0, "expanded": 1},
+        ):
             with self.subTest(status=status):
                 result, _ = grab_indo_m3u.merge_youtube_entries(old, fresh, status)
                 self.assertEqual(result, old)
