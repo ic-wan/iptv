@@ -230,9 +230,7 @@ def validate_dash(url, headers, payload):
                 continue
             number = node.attrib.get("startNumber", "1")
             representation = next(
-                (parent for parent in root.iter()
-                 if local_name(parent) == "Representation"
-                 and any(child is node for child in parent.iter())),
+                (item for item in root.iter() if local_name(item) == "Representation"),
                 None,
             )
             representation_id = representation.attrib.get("id", "") if representation is not None else ""
