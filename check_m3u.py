@@ -347,9 +347,15 @@ def check_and_clean_playlists():
             continue
         main_urls.add(identity)
         seen_urls.add(identity)
+        key = key_for(entry)
+        group_match = re.search(r'group-title="([^"]*)"', entry[0], re.I)
+        if group_match and group_match.group(1).casefold() == "geo-lock":
+            state.pop(key, None)
+            kept.append(entry)
+            print(f"[GEO-LOCK DIPERTAHANKAN] {safe_display_url(url)}")
+            continue
         result = check_stream(entry)
         counts[result] += 1
-        key = key_for(entry)
         if result == "active":
             state.pop(key, None)
             kept.append(entry)
@@ -380,8 +386,15 @@ def check_and_clean_playlists():
             print(f"[DUPLIKAT ARSIP DIABAIKAN] {safe_display_url(url)}")
             continue
         seen_urls.add(identity)
-        result = check_stream(entry)
         key = key_for(entry)
+        group_match = re.search(r'group-title="([^"]*)"', entry[0], re.I)
+        if group_match and group_match.group(1).casefold() == "geo-lock":
+            state.pop(key, None)
+            kept.append(entry)
+            revived.append(entry)
+            print(f"[GEO-LOCK DIPULIHKAN DARI ARSIP] {safe_display_url(url)}")
+            continue
+        result = check_stream(entry)
         if result == "active":
             state.pop(key, None)
             kept.append(entry)
