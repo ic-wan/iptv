@@ -1,91 +1,70 @@
-import os
-import re
+#!/usr/bin/env python3
+"""Remove blacklisted channel entries without stripping per-channel M3U metadata."""
 
-BLACKLIST_FILE = 'blacklist_program.txt'
-TARGET_FILES = ['ich-iptv.m3u', 'hapus.m3u']
+import os
+
+BLACKLIST_FILE = "blacklist_program.txt"
+TARGET_FILES = ["ich-iptv.m3u", "hapus.m3u"]
+
 
 def load_blacklist():
-    """Memuat daftar judul program yang harus diblacklist."""
-    blacklist = set()
     if not os.path.exists(BLACKLIST_FILE):
-        return blacklist
-    
-    try:
-        with open(BLACKLIST_FILE, 'r', encoding='utf-8') as f:
-            for line in f:
-                item = line.strip().lower()
-                if item and not item.startswith('#'):
-                    blacklist.add(item)
-    except Exception as e:
-        print(f"Gagal memuat {BLACKLIST_FILE}: {e}")
-        
-    return blacklist
+        return set()
+    with open(BLACKLIST_FILE, encoding="utf-8") as handle:
+        return {line.strip().casefold() for line in handle
+                if line.strip() and not line.lstrip().startswith("#")}
 
-def extract_channel_name(extinf_line):
-    """Mengekstrak nama channel dari baris EXTINF."""
-    if ',' in extinf_line:
-        return extinf_line.split(',')[-1].strip().lower()
-    return ""
 
-def clean_file_from_blacklist(file_path, blacklist):
-    """Membersihkan satu file M3U dari channel yang masuk dalam blacklist."""
-    if not os.path.exists(file_path) or not blacklist:
+def extract_channel_name(extinf):
+    return extinf.rsplit(",", 1)[-1].strip().casefold() if "," in extinf else ""
+
+
+def clean_file_from_blacklist(path, blacklist):
+    if not os.path.exists(path) or not blacklist:
         return 0
 
-    removed_count = 0
-    cleaned_lines = []
-    
-    try:
-        with open(file_path, 'r', encoding='utf-8') as f:
-            lines = f.readlines()
+    with open(path, encoding="utf-8-sig") as handle:
+        lines = [line.rstrip("\r\n") for line in handle]
 
-        header = lines[0] if lines and lines[0].startswith('#EXTM3U') else '#EXTM3U\n'
-        cleaned_lines.append(header)
+    header, entries, current = [], [], None
+    for line in lines:
+        if line.startswith("#EXTINF:"):
+            if current is not None:
+                entries.append(current)
+            current = [line]
+        elif current is None:
+            if line.strip():
+                header.append(line)
+        else:
+            current.append(line)
+    if current is not None:
+        entries.append(current)
 
-        current_inf = None
-        for line in lines[1:]:
-            line_str = line.strip()
-            if line_str.startswith('#EXTINF:'):
-                current_inf = line_str
-            elif line_str and not line_str.startswith('#') and current_inf:
-                ch_name = extract_channel_name(current_inf)
-                
-                # Cek apakah nama channel cocok dengan daftar blacklist
-                is_blacklisted = any(bl_item in ch_name for bl_item in blacklist)
-                
-                if is_blacklisted:
-                    print(f" -> [BLACKLIST] Dibuang dari {file_path}: {current_inf.split(',')[-1].strip()}")
-                    removed_count += 1
-                else:
-                    cleaned_lines.append(f"{current_inf}\n")
-                    cleaned_lines.append(f"{line_str}\n")
-                
-                current_inf = None
+    kept = []
+    removed = 0
+    for entry in entries:
+        name = extract_channel_name(entry[0])
+        if any(rule in name for rule in blacklist):
+            print(f"[BLACKLIST] Dihapus dari {path}: {name}")
+            removed += 1
+        else:
+            kept.append(entry)
 
-        with open(file_path, 'w', encoding='utf-8') as f:
-            f.writelines(cleaned_lines)
-            
-    except Exception as e:
-        print(f"Gagal memproses pembersihan {file_path}: {e}")
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(header or ["#EXTM3U"]) + "\n")
+        for entry in kept:
+            handle.write("\n".join(entry) + "\n")
+    return removed
 
-    return removed_count
 
 def run_blacklist_filter():
     blacklist = load_blacklist()
     if not blacklist:
-        print("File blacklist kosong atau tidak ditemukan. Tidak ada yang dibersihkan.")
+        print("Blacklist kosong atau tidak ditemukan; tidak ada perubahan.")
         return
+    total = sum(clean_file_from_blacklist(path, blacklist) for path in TARGET_FILES)
+    print(f"Total channel dihapus karena blacklist: {total}")
 
-    print(f"Berhasil memuat {len(blacklist)} aturan blacklist.")
-    
-    total_removed = 0
-    for target in TARGET_FILES:
-        print(f"\nMemeriksa file: {target}")
-        removed = clean_file_from_blacklist(target, blacklist)
-        total_removed += removed
 
-    print(f"\nPembersihan selesai! Total {total_removed} channel/program dibuang dari playlist.")
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     run_blacklist_filter()
-
