@@ -47,7 +47,17 @@ KNOWN_INDONESIAN_NAMES = {
 }
 
 # Names that are known to be foreign even if a provider publishes a misleading .id ID.
-KNOWN_FOREIGN_NAMES = {"nhk world japan", "nhk world"}
+KNOWN_FOREIGN_NAMES = {
+    "nhk world japan", "nhk world",
+    "24 horas", "24 канал", "9 crime", "a spor sd", "a spor",
+    "abc australia", "abadan", "ajman tv", "al qamar tv",
+    "anadolu net tv", "aathavan tv", "binh thuan tv",
+    "clan internacional americas", "hmong star tv", "hyder tv",
+    "kordia tv", "la 2", "omid e iran tv", "peer tv sudtirol",
+    "slager tv", "tv5 monde", "tve internacional america",
+    "tve star", "tve star hd", "atv turkiye",
+    "Хузур ТВ".casefold(),
+}
 
 # Classify foreign channels into an existing genre group when the name is clear.
 FOREIGN_GROUP_RULES = (
@@ -74,7 +84,7 @@ USER_AGENT = "Mozilla/5.0 (compatible; ic-wan-iptv-grabber/1.0)"
 def normalize_name(value):
     value = (value or "").casefold()
     value = re.sub(r"\([^)]*\)|\[[^]]*\]", " ", value)
-    value = re.sub(r"[^a-z0-9]+", " ", value)
+    value = re.sub(r"[^\\w]+", " ", value)
     return " ".join(value.split())
 
 
