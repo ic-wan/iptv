@@ -194,6 +194,74 @@ def validate_hls_media(url, headers, payload):
     return "transient" if "transient" in results else "hard_failure"
 
 
+def validate_dash(url, headers, payload):
+    """Validate an MPD and, when described explicitly, probe one media resource."""
+    try:
+        root = ET.fromstring(payload)
+    except ET.ParseError:
+        return "transient"
+    if root.tag.split("}")[-1] != "MPD":
+        return "transient"
+
+    def local_name(element):
+        return element.tag.split("}")[-1]
+
+    base_url = url
+    base = next((node for node in root.iter() if local_name(node) == "BaseURL" and node.text), None)
+    if base is not None:
+        base_url = urllib.parse.urljoin(url, base.text.strip())
+
+    candidates = []
+    # SegmentList/SegmentURL is unambiguous and can be probed directly.
+    for node in root.iter():
+        if local_name(node) == "SegmentURL":
+            media = node.attrib.get("media")
+            if media:
+                candidates.append(urllib.parse.urljoin(base_url, media))
+                break
+
+    # SegmentTemplate: resolve the first advertised segment where possible.
+    if not candidates:
+        for node in root.iter():
+            if local_name(node) != "SegmentTemplate":
+                continue
+            media = node.attrib.get("media")
+            if not media:
+                continue
+            number = node.attrib.get("startNumber", "1")
+            representation = next(
+                (parent for parent in root.iter()
+                 if local_name(parent) == "Representation"
+                 and any(child is node for child in parent.iter())),
+                None,
+            )
+            representation_id = representation.attrib.get("id", "") if representation is not None else ""
+            resolved = re.sub(r"\\$Number(?:%0\\d+d)?\\$", number, media)
+            resolved = resolved.replace("$RepresentationID$", representation_id)
+            if "$" not in resolved:
+                candidates.append(urllib.parse.urljoin(base_url, resolved))
+                break
+
+    # A template-free MPD may expose media through BaseURL alone.
+    if not candidates and base_url != url:
+        candidates.append(base_url)
+
+    if not candidates:
+        # Some live MPDs use dynamic templates/timelines that cannot safely be
+        # expanded without parsing timing and representation selection.
+        return "active"
+
+    try:
+        status, content_type, segment = request_bytes(candidates[0], headers, 4096)
+        if 200 <= status < 300 and looks_like_media(segment, content_type):
+            return "active"
+        return "transient"
+    except urllib.error.HTTPError as exc:
+        return classify_http_error(exc.code)
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return "transient"
+
+
 def check_stream(entry):
     url = entry_url(entry)
     if not url:
@@ -212,11 +280,7 @@ def check_stream(entry):
             return validate_hls(url, headers, payload)
 
         if path.endswith(".mpd") or "dash+xml" in content_type or b"<MPD" in payload[:2048]:
-            try:
-                root = ET.fromstring(payload)
-                return "active" if root.tag.split("}")[-1] == "MPD" else "transient"
-            except ET.ParseError:
-                return "transient"
+            return validate_dash(url, headers, payload)
 
         return "active" if looks_like_media(payload, content_type) else "transient"
     except urllib.error.HTTPError as exc:
