@@ -33,17 +33,15 @@ jobs:
         with:
           ref: ${{ inputs.playlist_ref }}
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
       - name: Run read-only geo-lock diagnostic
         shell: pwsh
         env:
           IPTV_TIMEOUT: ${{ inputs.timeout_seconds }}
         run: |
-          python - <<'PY'
+          $python = Get-Command python -ErrorAction SilentlyContinue
+          if (-not $python) { $python = Get-Command py -ErrorAction SilentlyContinue }
+          if (-not $python) { throw "Python tidak ditemukan pada runner Windows. Pasang Python 3.10+ atau tambahkan ke PATH." }
+          $script = @'
           import csv
           import json
           import os
@@ -148,7 +146,14 @@ jobs:
                          "playlist_entries": len(entries), "summary": summary}, f, indent=2)
           print("GEO_CHECK_SUMMARY=" + json.dumps(summary, sort_keys=True))
           print("Read-only diagnostic complete; playlist, archive and state were not modified.")
-          PY
+          '@
+          Set-Content -Path geo_check.py -Value $script -Encoding UTF8
+          if ($python.Name -eq "py.exe" -or $python.Name -eq "py") {
+            & $python.Source -3 geo_check.py
+          } else {
+            & $python.Source geo_check.py
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload diagnostic report
         uses: actions/upload-artifact@v4
