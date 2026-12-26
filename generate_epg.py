@@ -20,13 +20,20 @@ TIMEOUT = 35
 
 
 def load_sources(path):
-    try:
-        with open(path, encoding="utf-8") as handle:
-            return [line.strip() for line in handle
-                    if line.strip() and not line.lstrip().startswith("#")]
-    except OSError as exc:
-        print(f"[ERROR] Tidak dapat membaca {path}: {exc}")
-        return []
+    sources = []
+    for source_path in (path, "epg_discovered.txt"):
+        try:
+            with open(source_path, encoding="utf-8") as handle:
+                for line in handle:
+                    url = line.strip()
+                    if url and not url.startswith("#") and url not in sources:
+                        sources.append(url)
+        except FileNotFoundError:
+            if source_path == path:
+                print(f"[ERROR] Tidak dapat membaca {path}")
+        except OSError as exc:
+            print(f"[WARN] Tidak dapat membaca {source_path}: {exc}")
+    return sources
 
 
 def normalize_name(value):
