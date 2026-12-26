@@ -48,13 +48,13 @@ jobs:
       - name: 5. Run Program List Generator
         run: python generate_program_list.py
 
-      - name: 5. Run EPG unit tests
+      - name: 6. Run unit tests
         run: python -m unittest discover -s tests -v
 
-      - name: 6. Run EPG Generator (active schedules only)
+      - name: 7. Run EPG Generator (active schedules only)
         run: python generate_epg.py
 
-      - name: 7. Validate generated playlist and EPG
+      - name: 8. Validate generated playlist and EPG
         run: |
           python - <<'PY'
           import gzip
@@ -79,7 +79,7 @@ jobs:
           print(f"Validasi OK: {len(channels)} channel EPG, {len(programmes)} programme.")
           PY
 
-      - name: 8. Update README with Program List
+      - name: 9. Update README with Program List
         run: |
           python - <<'PY'
           with open("List_program.txt", "r", encoding="utf-8") as f:
