@@ -153,5 +153,32 @@ class IndonesianGrabberTests(unittest.TestCase):
             self.assertEqual(len(entries), 1)
             self.assertIn('group-title="Youtube"', entries[0][0])
 
+
+    def test_explicit_geo_block_annotation_moves_entry_to_geo_lock(self):
+        entry = [
+            '#EXTINF:-1 tvg-id="TestChannel.id" group-title="Lokal (auto)",Test Channel [Geo-blocked]',
+            "https://example.test/live.m3u8",
+        ]
+        updated = grab_indo_m3u.set_existing_local_group(entry, [])
+        self.assertIn('group-title="Geo-Lock"', updated[0])
+
+    def test_registry_tvg_id_moves_entry_to_geo_lock(self):
+        entry = [
+            '#EXTINF:-1 tvg-id="TestChannel.id" group-title="Lokal (auto)",Test Channel',
+            "https://example.test/live.m3u8",
+        ]
+        updated = grab_indo_m3u.set_existing_local_group(
+            entry, [], {"testchannel.id"}
+        )
+        self.assertIn('group-title="Geo-Lock"', updated[0])
+
+    def test_http_403_is_not_automatically_geo_lock(self):
+        entry = [
+            '#EXTINF:-1 tvg-id="TestChannel.id" group-title="Lokal (auto)",Test Channel',
+            "https://example.test/live.m3u8",
+        ]
+        updated = grab_indo_m3u.set_existing_local_group(entry, [])
+        self.assertNotIn('group-title="Geo-Lock"', updated[0])
+
 if __name__ == "__main__":
     unittest.main()
