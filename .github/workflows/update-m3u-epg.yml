@@ -56,7 +56,7 @@ jobs:
           if not matches:
               raise SystemExit("YouTube grabber tidak menghasilkan ringkasan status; playlist tidak boleh diproses.")
           status = json.loads(matches[-1])
-          required = ("ok", "failed", "expanded")
+          required = ("ok", "failed", "expanded", "truncated")
           if any(
               key not in status
               or isinstance(status[key], bool)
