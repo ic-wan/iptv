@@ -245,9 +245,11 @@ def validate_dash(url, headers, payload):
         candidates.append(base_url)
 
     if not candidates:
-        # Some live MPDs use dynamic templates/timelines that cannot safely be
-        # expanded without parsing timing and representation selection.
-        return "active"
+        # An MPD that cannot expose a concrete media resource has not been
+        # verified. Keep it out of both the active and dead classifications.
+        # Dynamic templates may require timeline/time/bandwidth expansion that
+        # this lightweight checker deliberately does not guess.
+        return "transient"
 
     try:
         status, content_type, segment = request_bytes(candidates[0], headers, 4096)
