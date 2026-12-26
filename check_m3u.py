@@ -2,6 +2,7 @@
 """Conservative IPTV health checker: transient failures never cause immediate removal."""
 
 import json
+import hashlib
 import os
 import re
 import time
