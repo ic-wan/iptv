@@ -44,11 +44,48 @@ jobs:
             cd /tmp/YouTubeToM3U8
             python -m pip install --upgrade pip
             pip install -r requirements.txt
-            python YouTubeLinkGrabber.py > "$GITHUB_WORKSPACE/youtube.m3u8"
-            grep -q '^#EXTINF:' "$GITHUB_WORKSPACE/youtube.m3u8"
+            python YouTubeLinkGrabber.py > "$GITHUB_WORKSPACE/youtube.m3u8" 2> "$GITHUB_WORKSPACE/youtube-grabber.log"
             cd "$GITHUB_WORKSPACE"
+            python - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          log = Path("youtube-grabber.log").read_text(encoding="utf-8", errors="replace")
+          matches = re.findall(r"^\[SUMMARY\] (\{.*\})$", log, re.MULTILINE)
+          if not matches:
+              raise SystemExit("YouTube grabber tidak menghasilkan ringkasan status; playlist tidak boleh diproses.")
+          status = json.loads(matches[-1])
+          required = ("ok", "failed", "expanded")
+          if any(
+              key not in status
+              or isinstance(status[key], bool)
+              or not isinstance(status[key], int)
+              or status[key] < 0
+              for key in required
+          ):
+              raise SystemExit(f"Ringkasan YouTube tidak valid: {status}")
+          if status["ok"] <= 0:
+              raise SystemExit(f"Tidak ada sumber YouTube berhasil: {status}")
+          playlist_entries = sum(
+              1 for line in Path("youtube.m3u8").read_text(
+                  encoding="utf-8", errors="replace"
+              ).splitlines()
+              if line.startswith("#EXTINF:")
+          )
+          if playlist_entries != status["ok"]:
+              raise SystemExit(
+                  f"Jumlah entri playlist ({playlist_entries}) tidak cocok "
+                  f"dengan ringkasan sukses ({status['ok']})."
+              )
+          Path("youtube-grabber-status.json").write_text(
+              json.dumps(status, sort_keys=True), encoding="utf-8"
+          )
+          print(f"YouTube extraction status: {status}")
+          PY
+            grep -q '^#EXTINF:' "$GITHUB_WORKSPACE/youtube.m3u8"
           else
-            printf '#EXTM3U\\n' > youtube.m3u8
+            printf '#EXTM3U\n' > youtube.m3u8
           fi
 
       - name: 2. Run Grabber Script
