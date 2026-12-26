@@ -261,9 +261,13 @@ def validate_dash(url, headers, payload):
 
 
 def check_stream(entry):
+    """Check stream. YouTube URLs are never treated as playable direct media."""
     url = entry_url(entry)
     if not url:
         return "hard_failure"
+    parsed = urllib.parse.urlparse(url)
+    if (parsed.hostname or "").lower().endswith(("youtube.com", "youtu.be")):
+        return "transient"
     headers = entry_headers(entry, url)
     path = urllib.parse.urlparse(url).path.lower()
     try:
@@ -285,8 +289,6 @@ def check_stream(entry):
         return classify_http_error(exc.code)
     except (urllib.error.URLError, TimeoutError, OSError, ValueError):
         return "transient"
-
-
 def load_state():
     try:
         with open(STATE_FILE, encoding="utf-8") as handle:
