@@ -59,7 +59,7 @@ jobs:
             $index++
             $status = 0; $ctype = ""; $verdict = "network_error"; $detail = ""
             $safeUrl = $entry.url
-            $response = $null
+            $response = $null; $request = $null; $sample = ""
             try {
               $uri = [Uri]$entry.url
               $safeUrl = "$($uri.Scheme)://$($uri.Authority)$($uri.AbsolutePath)"
@@ -92,6 +92,7 @@ jobs:
                 }
               } finally {
                 if ($null -ne $response) { $response.Dispose() }
+                if ($null -ne $request) { $request.Dispose() }
                 $cts.Dispose()
                 $client.Dispose()
                 $handler.Dispose()
