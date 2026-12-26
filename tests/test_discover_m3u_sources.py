@@ -58,6 +58,12 @@ class M3USourceDiscoveryTests(unittest.TestCase):
                 result,
             )
 
+    def test_merge_preserves_existing_sources_before_new_sources(self):
+        merged = discover_m3u_sources.merge_sources(
+            ["old-b", "old-a", "old-b"], {"new-a", "new-b"}, 3
+        )
+        self.assertEqual(merged, ["old-b", "old-a", "new-a"])
+
     def test_raw_url_encodes_path_spaces(self):
         url = discover_m3u_sources.raw_file_url(
             "example", "iptv", "main", "playlists/indonesia channels.m3u"
