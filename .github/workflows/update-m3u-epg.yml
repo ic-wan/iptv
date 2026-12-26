@@ -52,7 +52,7 @@ jobs:
           from pathlib import Path
 
           log = Path("youtube-grabber.log").read_text(encoding="utf-8", errors="replace")
-          matches = re.findall(r"^\\[SUMMARY\\] (\\{.*\\})$", log, re.MULTILINE)
+          matches = re.findall(r"^\[SUMMARY\] (\{.*\})$", log, re.MULTILINE)
           if not matches:
               raise SystemExit("YouTube grabber tidak menghasilkan ringkasan status; playlist tidak boleh diproses.")
           status = json.loads(matches[-1])
