@@ -144,9 +144,9 @@ class IndonesianGrabberTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "youtube.m3u8"
             path.write_text(
-                '#EXTM3U\\n'
-                '#EXTINF:-1 tvg-id="yt.test" group-title="Music",Test Live\\n'
-                'https://manifest.googlevideo.com/api/manifest/hls_playlist/test\\n',
+                '#EXTM3U\n'
+                '#EXTINF:-1 tvg-id="yt.test" group-title="Music",Test Live\n'
+                'https://manifest.googlevideo.com/api/manifest/hls_playlist/test\n',
                 encoding="utf-8",
             )
             entries = grab_indo_m3u.load_youtube_entries(str(path))
