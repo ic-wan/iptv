@@ -23,8 +23,6 @@ concurrency:
 
 jobs:
   geo-check:
-    # Temporary Indonesia-based self-hosted Windows runner.
-    # Deliberately separate from the daily Linux-hosted update workflow.
     runs-on: [self-hosted, Windows, X64]
     timeout-minutes: 45
     steps:
@@ -38,122 +36,93 @@ jobs:
         env:
           IPTV_TIMEOUT: ${{ inputs.timeout_seconds }}
         run: |
-          $python = Get-Command python -ErrorAction SilentlyContinue
-          if (-not $python) { $python = Get-Command py -ErrorAction SilentlyContinue }
-          if (-not $python) { throw "Python tidak ditemukan pada runner Windows. Pasang Python 3.10+ atau tambahkan ke PATH." }
-          $script = @'
-          import csv
-          import json
-          import os
-          import socket
-          import time
-          import urllib.error
-          import urllib.parse
-          import urllib.request
-          from datetime import datetime, timezone
+          $ErrorActionPreference = "Stop"
+          $timeout = [Math]::Max(3, [Math]::Min([int]$env:IPTV_TIMEOUT, 60))
+          $playlist = "ich-iptv.m3u"
+          if (-not (Test-Path $playlist)) { throw "ich-iptv.m3u tidak ditemukan pada ref yang dipilih." }
 
-          playlist = "ich-iptv.m3u"
-          timeout = max(3, min(int(os.environ.get("IPTV_TIMEOUT", "12")), 60))
-          report = "geo-check-windows.csv"
-          user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36"
-
-          def parse(path):
-              entries, current = [], None
-              with open(path, encoding="utf-8-sig") as f:
-                  for raw in f:
-                      line = raw.strip()
-                      if line.startswith("#EXTINF:"):
-                          if current:
-                              entries.append(current)
-                          current = {"name": line.rsplit(",", 1)[-1].strip(), "meta": line, "url": None}
-                      elif current and line and not line.startswith("#") and current["url"] is None:
-                          current["url"] = line
-              if current:
-                  entries.append(current)
-              return [e for e in entries if e["url"]]
-
-          def probe(url):
-              headers = {"User-Agent": user_agent, "Accept": "*/*"}
-              parsed = urllib.parse.urlsplit(url)
-              headers["Referer"] = f"{parsed.scheme}://{parsed.netloc}/"
-              req = urllib.request.Request(url, headers=headers)
-              try:
-                  with urllib.request.urlopen(req, timeout=timeout) as response:
-                      body = response.read(4096)
-                      ctype = response.headers.get("Content-Type", "").lower()
-                      status = response.status
-                      sample = body[:2048].lower()
-                      if status in (401, 403, 451):
-                          verdict = "blocked_or_auth"
-                      elif status >= 500:
-                          verdict = "server_error"
-                      elif "html" in ctype or sample.lstrip().startswith((b"<html", b"<!doctype")):
-                          verdict = "html_interstitial"
-                      elif "json" in ctype or sample.lstrip().startswith((b"{", b"[")):
-                          verdict = "json_response"
-                      elif ctype.startswith(("video/", "audio/")) or body.startswith((b"ID3", b"fLaC", b"OggS", b"RIFF")) or (len(body) >= 8 and body[4:8] == b"ftyp") or (len(body) >= 376 and body[0] == 0x47 and body[188] == 0x47):
-                          verdict = "media_response"
-                      elif body.lstrip().startswith(b"#EXTM3U"):
-                          verdict = "hls_manifest"
-                      elif b"<MPD" in body[:2048]:
-                          verdict = "dash_manifest"
-                      else:
-                          verdict = "ambiguous_2xx"
-                      return status, ctype, verdict, ""
-              except urllib.error.HTTPError as e:
-                  body = e.read(2048)
-                  ctype = e.headers.get("Content-Type", "").lower()
-                  # HTTP 403/451 from an Indonesia-hosted runner is a geo/auth
-                  # signal, not proof of dead source. Keep distinction explicit.
-                  verdict = "blocked_or_auth" if e.code in (401, 403, 451) else ("not_found" if e.code in (404, 410) else "http_error")
-                  snippet = body[:180].decode("utf-8", "replace").replace("\\r", " ").replace("\\n", " ")
-                  return e.code, ctype, verdict, snippet
-              except (urllib.error.URLError, socket.timeout, TimeoutError, OSError) as e:
-                  return 0, "", "network_error", str(e)[:180]
-
-          entries = parse(playlist)
-          stamp = datetime.now(timezone.utc).isoformat()
-          rows = []
-          for i, item in enumerate(entries, 1):
-              code, ctype, verdict, note = probe(item["url"])
-              parsed = urllib.parse.urlsplit(item["url"])
-              safe_url = urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, parsed.path, "", ""))
-              rows.append({
-                  "checked_at_utc": stamp,
-                  "index": i,
-                  "channel": item["name"],
-                  "url_without_query": safe_url,
-                  "http_status": code,
-                  "content_type": ctype,
-                  "verdict": verdict,
-                  "detail": note,
-              })
-              print(f"[{i}/{len(entries)}] {item['name']}: HTTP {code} {verdict}")
-
-          with open(report, "w", newline="", encoding="utf-8-sig") as f:
-              writer = csv.DictWriter(f, fieldnames=list(rows[0]) if rows else [
-                  "checked_at_utc", "index", "channel", "url_without_query",
-                  "http_status", "content_type", "verdict", "detail"
-              ])
-              writer.writeheader()
-              writer.writerows(rows)
-
-          summary = {}
-          for row in rows:
-              summary[row["verdict"]] = summary.get(row["verdict"], 0) + 1
-          with open("geo-check-summary.json", "w", encoding="utf-8") as f:
-              json.dump({"checked_at_utc": stamp, "runner_os": "Windows self-hosted",
-                         "playlist_entries": len(entries), "summary": summary}, f, indent=2)
-          print("GEO_CHECK_SUMMARY=" + json.dumps(summary, sort_keys=True))
-          print("Read-only diagnostic complete; playlist, archive and state were not modified.")
-          '@
-          Set-Content -Path geo_check.py -Value $script -Encoding UTF8
-          if ($python.Name -eq "py.exe" -or $python.Name -eq "py") {
-            & $python.Source -3 geo_check.py
-          } else {
-            & $python.Source geo_check.py
+          $entries = @()
+          $current = $null
+          foreach ($raw in Get-Content -LiteralPath $playlist -Encoding UTF8) {
+            $line = $raw.Trim()
+            if ($line.StartsWith("#EXTINF:")) {
+              if ($null -ne $current -and $current.url) { $entries += $current }
+              $name = ($line -split ",", 2)[-1].Trim()
+              $current = [ordered]@{ name = $name; url = $null }
+            } elseif ($null -ne $current -and $line -and -not $line.StartsWith("#") -and -not $current.url) {
+              $current.url = $line
+            }
           }
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($null -ne $current -and $current.url) { $entries += $current }
+          if ($entries.Count -eq 0) { throw "Playlist tidak memiliki entri EXTINF dengan URL." }
+
+          $results = @()
+          $index = 0
+          foreach ($entry in $entries) {
+            $index++
+            $status = 0
+            $ctype = ""
+            $verdict = "network_error"
+            $detail = ""
+            $safeUrl = $entry.url
+            try {
+              $uri = [Uri]$entry.url
+              $safeUrl = "$($uri.Scheme)://$($uri.Authority)$($uri.AbsolutePath)"
+              $response = Invoke-WebRequest -Uri $entry.url -Method Get -TimeoutSec $timeout -MaximumRedirection 5 -UseBasicParsing -Headers @{
+                "User-Agent" = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36"
+                "Accept" = "*/*"
+                "Referer" = "$($uri.Scheme)://$($uri.Authority)/"
+              }
+              $status = [int]$response.StatusCode
+              $ctype = [string]$response.Headers["Content-Type"]
+              $sample = [string]$response.Content
+              if ($ctype -match "text/html" -or $sample -match "^\s*<!doctype\s+html|^\s*<html") { $verdict = "html_interstitial" }
+              elseif ($ctype -match "json" -or $sample -match "^\s*[\{\[]") { $verdict = "json_response" }
+              elseif ($sample -match "^\s*#EXTM3U") { $verdict = "hls_manifest" }
+              elseif ($sample -match "<MPD(?:\s|>)") { $verdict = "dash_manifest" }
+              elseif ($ctype -match "^(video|audio)/") { $verdict = "media_response" }
+              else { $verdict = "ambiguous_2xx" }
+            } catch {
+              $detail = $_.Exception.Message
+              if ($_.Exception.Response) {
+                try {
+                  $status = [int]$_.Exception.Response.StatusCode
+                  $ctype = [string]$_.Exception.Response.Headers["Content-Type"]
+                } catch {}
+                if ($status -in 401,403,451) { $verdict = "blocked_or_auth" }
+                elseif ($status -in 404,410) { $verdict = "not_found" }
+                elseif ($status -ge 500) { $verdict = "server_error" }
+                elseif ($status -gt 0) { $verdict = "http_error" }
+              }
+              if ($detail.Length -gt 180) { $detail = $detail.Substring(0,180) }
+            }
+            $results += [pscustomobject]@{
+              checked_at_utc = (Get-Date).ToUniversalTime().ToString("o")
+              index = $index
+              channel = $entry.name
+              url_without_query = $safeUrl
+              http_status = $status
+              content_type = $ctype
+              verdict = $verdict
+              detail = $detail
+            }
+            Write-Host "[$index/$($entries.Count)] $($entry.name): HTTP $status $verdict"
+          }
+
+          $results | Export-Csv -LiteralPath "geo-check-windows.csv" -NoTypeInformation -Encoding UTF8
+          $summary = @{}
+          foreach ($item in $results) {
+            if (-not $summary.ContainsKey($item.verdict)) { $summary[$item.verdict] = 0 }
+            $summary[$item.verdict]++
+          }
+          [ordered]@{
+            checked_at_utc = (Get-Date).ToUniversalTime().ToString("o")
+            runner_os = "Windows self-hosted"
+            playlist_entries = $entries.Count
+            summary = $summary
+          } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath "geo-check-summary.json" -Encoding UTF8
+          Write-Host ("GEO_CHECK_SUMMARY=" + ($summary | ConvertTo-Json -Compress))
+          Write-Host "Read-only diagnostic complete; playlist, archive and state were not modified."
 
       - name: Upload diagnostic report
         uses: actions/upload-artifact@v4
