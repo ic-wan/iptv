@@ -52,8 +52,9 @@ jobs:
           if ($null -ne $current -and $current.url) { $entries += $current }
           if ($entries.Count -eq 0) { throw "Playlist tidak memiliki entri valid." }
 
-          $results = @()
           $index = 0
+          $csvPath = Join-Path (Get-Location) "geo-check-windows.csv"
+          if (Test-Path -LiteralPath $csvPath) { Remove-Item -LiteralPath $csvPath -Force }
           foreach ($entry in $entries) {
             $index++
             $status = 0; $ctype = ""; $verdict = "network_error"; $detail = ""
@@ -86,18 +87,23 @@ jobs:
               }
               if ($detail.Length -gt 180) { $detail = $detail.Substring(0,180) }
             }
-            $results += [pscustomobject]@{ index=$index; channel=$entry.name; url_without_query=$safeUrl; http_status=$status; content_type=$ctype; verdict=$verdict; detail=$detail }
-            Write-Host "[$index/$($entries.Count)] $($entry.name): HTTP $status $verdict"
+            $row = [pscustomobject]@{ index=$index; channel=$entry.name; url_without_query=$safeUrl; http_status=$status; content_type=$ctype; verdict=$verdict; detail=$detail }
+            if ($index -eq 1) {
+              $row | Export-Csv -LiteralPath $csvPath -NoTypeInformation -Encoding UTF8
+            } else {
+              $row | Export-Csv -LiteralPath $csvPath -NoTypeInformation -Append -Encoding UTF8
+            }
+            Write-Host "[$index/$($entries.Count)] $($entry.name): HTTP $status $verdict (checkpoint saved)"
           }
-          $results | Export-Csv -LiteralPath "geo-check-windows.csv" -NoTypeInformation -Encoding UTF8
-          Write-Host "Windows Indonesia probe completed: $($entries.Count) entries."
+          Write-Host "Windows Indonesia probe completed: $($entries.Count) entries. CSV checkpoint contains $index rows."
 
-      - name: Upload Windows probe
+      - name: Upload Windows probe (including partial checkpoint)
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: geo-check-windows
           path: geo-check-windows.csv
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
 
   geo-check-reference:
