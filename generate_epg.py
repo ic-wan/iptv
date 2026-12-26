@@ -113,6 +113,8 @@ def map_source_channels(source_channels, m3u_channels):
     used_m3u_ids = set()
     for source in source_channels:
         source_id = (source.get("id") or "").strip()
+        if not source_id:
+            continue
         source_names = [
             normalize_name(node.text)
             for node in source.findall("display-name")
