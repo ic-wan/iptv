@@ -84,6 +84,19 @@ def is_indonesian_epg(payload):
     return False
 
 
+def merge_sources(existing, found, limit):
+    """Keep previously accepted sources first; append new unique sources up to the cap."""
+    merged = []
+    seen = set()
+    for url in list(existing) + sorted(found):
+        if url and url not in seen:
+            seen.add(url)
+            merged.append(url)
+        if len(merged) >= limit:
+            break
+    return merged
+
+
 def discover(token=None):
     existing = []
     if os.path.exists(OUTPUT_FILE):
@@ -154,14 +167,14 @@ def discover(token=None):
             except Exception as exc:
                 print(f"[WARN] File EPG dilewati {url}: {exc}")
 
-    merged = sorted(set(existing) | found)
+    merged = merge_sources(existing, found, MAX_DISCOVERED_SOURCES)
     with open(OUTPUT_FILE, "w", encoding="utf-8") as handle:
         handle.write("# Automatically discovered Indonesian XMLTV sources with schedules\n")
-        handle.write("\n".join(merged[:MAX_DISCOVERED_SOURCES]) + "\n")
+        handle.write("\n".join(merged) + "\n")
 
     print(f"Repositori kandidat : {len(repositories)}")
     print(f"Sumber EPG baru     : {len(found)}")
-    print(f"Sumber tersimpan    : {min(len(merged), MAX_DISCOVERED_SOURCES)}")
+    print(f"Sumber tersimpan    : {len(merged)}")
 
 
 if __name__ == "__main__":
