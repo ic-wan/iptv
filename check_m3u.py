@@ -1,169 +1,268 @@
-import urllib.request
-import urllib.error
+#!/usr/bin/env python3
+"""Conservative IPTV health checker: transient failures never cause immediate removal."""
+
+import json
 import os
-from urllib.parse import urlparse
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
 
-INPUT_M3U = 'ich-iptv.m3u'
-TRASH_M3U = 'hapus.m3u'
-
-HEADERS = {
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-    'Accept': '*/*'
+INPUT_M3U = "ich-iptv.m3u"
+TRASH_M3U = "hapus.m3u"
+STATE_FILE = "stream_health_state.json"
+HARD_FAILURES_BEFORE_ARCHIVE = 2
+REQUEST_TIMEOUT = 12
+MAX_PLAYLIST_BYTES = 2 * 1024 * 1024
+BASE_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36",
+    "Accept": "*/*",
 }
 
-def load_existing_trash():
-    """Memuat link yang sudah ada di dalam file hapus.m3u agar tidak duplikat."""
-    trash_links = set()
-    if not os.path.exists(TRASH_M3U):
-        return trash_links
-    
+
+def parse_entries(path):
+    """Return header lines and complete EXTINF blocks, preserving all metadata."""
+    if not os.path.exists(path):
+        return [], []
+    with open(path, encoding="utf-8-sig") as handle:
+        lines = [line.rstrip("\r\n") for line in handle]
+
+    header, entries, current = [], [], None
+    for line in lines:
+        if line.startswith("#EXTINF:"):
+            if current is not None:
+                entries.append(current)
+            current = [line]
+        elif current is None:
+            if line.strip():
+                header.append(line)
+        else:
+            current.append(line)
+    if current is not None:
+        entries.append(current)
+    return header, entries
+
+
+def entry_url(entry):
+    for line in entry[1:]:
+        value = line.strip()
+        if value and not value.startswith("#"):
+            return value
+    return None
+
+
+def entry_headers(entry, url):
+    headers = dict(BASE_HEADERS)
+    parsed = urllib.parse.urlparse(url)
+    headers["Referer"] = f"{parsed.scheme}://{parsed.netloc}/"
+    extinf = entry[0]
+    for attr, header in (("http-user-agent", "User-Agent"),
+                         ("http-referrer", "Referer"),
+                         ("http-referer", "Referer")):
+        match = re.search(r'\\b' + re.escape(attr) + r'="([^"]*)"', extinf, re.I)
+        if match:
+            headers[header] = match.group(1)
+    return headers
+
+
+def request_bytes(url, headers, limit=MAX_PLAYLIST_BYTES):
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT) as response:
+        status = getattr(response, "status", 200)
+        content_type = response.headers.get("Content-Type", "").lower()
+        payload = response.read(limit)
+        return status, content_type, payload
+
+
+def classify_http_error(code):
+    if code in (404, 410, 451):
+        return "hard_failure"
+    # Auth, throttling, geo-block, server errors and other HTTP failures are
+    # inconclusive from a GitHub-hosted runner outside Indonesia.
+    return "transient"
+
+
+def fetch_segment(segment_url, headers):
     try:
-        with open(TRASH_M3U, 'r', encoding='utf-8') as f:
-            for line in f:
-                line_str = line.strip()
-                if line_str and not line_str.startswith('#'):
-                    trash_links.add(line_str)
-    except Exception:
-        pass
-    return trash_links
+        status, content_type, payload = request_bytes(segment_url, headers, 4096)
+        if 200 <= status < 300 and payload and b"<html" not in payload[:512].lower():
+            return "active"
+        if 400 <= status < 500 and status not in (401, 403, 408, 429):
+            return "hard_failure"
+        return "transient"
+    except urllib.error.HTTPError as exc:
+        return classify_http_error(exc.code)
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return "transient"
 
-def level_1_quick_check(url):
-    """
-    Level 1: Pengecekan Cepat (Fast HTTP Response Check).
-    Memastikan server merespons dengan status 200 OK dalam waktu singkat.
-    """
+
+def validate_hls(url, headers, payload):
+    text = payload.decode("utf-8-sig", errors="replace")
+    if not text.lstrip().startswith("#EXTM3U") or "<html" in text[:1024].lower():
+        return "transient"
+
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    variants = []
+    for index, line in enumerate(lines[:-1]):
+        if line.startswith("#EXT-X-STREAM-INF"):
+            next_uri = lines[index + 1]
+            if not next_uri.startswith("#"):
+                variants.append(next_uri)
+
+    if variants:
+        variant_url = urllib.parse.urljoin(url, variants[0])
+        try:
+            status, content_type, variant_payload = request_bytes(variant_url, headers)
+            if not 200 <= status < 300:
+                return "transient"
+            return validate_hls_media(variant_url, headers, variant_payload)
+        except urllib.error.HTTPError as exc:
+            return classify_http_error(exc.code)
+        except (urllib.error.URLError, TimeoutError, OSError):
+            return "transient"
+
+    return validate_hls_media(url, headers, payload)
+
+
+def validate_hls_media(url, headers, payload):
+    text = payload.decode("utf-8-sig", errors="replace")
+    if not text.lstrip().startswith("#EXTM3U"):
+        return "transient"
+    segment = next((line.strip() for line in text.splitlines()
+                    if line.strip() and not line.lstrip().startswith("#")), None)
+    if not segment:
+        # A syntactically valid but currently empty live playlist is not proof
+        # that the channel is permanently dead.
+        return "transient"
+    return fetch_segment(urllib.parse.urljoin(url, segment), headers)
+
+
+def check_stream(entry):
+    url = entry_url(entry)
+    if not url:
+        return "hard_failure"
+    headers = entry_headers(entry, url)
+    path = urllib.parse.urlparse(url).path.lower()
     try:
-        req = urllib.request.Request(url, headers=HEADERS, method='GET')
-        # Timeout sangat cepat (5 detik) untuk menyaring link mati total
-        with urllib.request.urlopen(req, timeout=5) as response:
-            return response.status == 200
-    except Exception:
-        return False
+        status, content_type, payload = request_bytes(url, headers)
+        if not 200 <= status < 300:
+            return "transient"
+        if not payload or b"<html" in payload[:512].lower():
+            return "transient"
 
-def level_2_deep_check(url):
-    """
-    Level 2: Pengecekan Mendalam (Content & Stream Validation).
-    Dijalankan khusus bagi link yang lolos Level 1 untuk memvalidasi isi payload m3u8.
-    """
+        is_hls = path.endswith((".m3u8", ".m3u")) or "mpegurl" in content_type or payload.lstrip().startswith(b"#EXTM3U")
+        if is_hls:
+            return validate_hls(url, headers, payload)
+
+        if path.endswith(".mpd") or "dash+xml" in content_type or b"<MPD" in payload[:2048]:
+            try:
+                root = ET.fromstring(payload)
+                return "active" if root.tag.split("}")[-1] == "MPD" else "transient"
+            except ET.ParseError:
+                return "transient"
+
+        return "active"
+    except urllib.error.HTTPError as exc:
+        return classify_http_error(exc.code)
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return "transient"
+
+
+def load_state():
     try:
-        parsed_url = urlparse(url)
-        referer_base = f"{parsed_url.scheme}://{parsed_url.netloc}/"
-        
-        custom_headers = HEADERS.copy()
-        custom_headers['Referer'] = referer_base
+        with open(STATE_FILE, encoding="utf-8") as handle:
+            data = json.load(handle)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
 
-        req = urllib.request.Request(url, headers=custom_headers)
-        with urllib.request.urlopen(req, timeout=8) as response:
-            if response.status != 200:
-                return False
-            
-            # Jika berformat m3u8, baca isinya untuk memastikan validitas file streaming
-            if url.endswith('.m3u8') or 'm3u8' in url.lower():
-                content = response.read(1024).decode('utf-8', errors='ignore')
-                # Tolak jika balasan berupa halaman HTML error atau proteksi Cloudflare
-                if '<html' in content.lower() or 'access denied' in content.lower() or 'error' in content.lower():
-                    return False
-                if '#extinf' in content.lower() or '.ts' in content.lower() or 'm3u' in content.lower() or 'm4s' in content.lower():
-                    return True
-                if len(content.strip()) == 0:
-                    return False
-            
-            return True
-    except Exception:
-        return False
 
-def is_stream_valid_2levels(url):
-    """Menggabungkan 2 level pengecekan untuk efisiensi waktu dan akurasi tinggi."""
-    # Level 1: Cepat
-    if not level_1_quick_check(url):
-        return False
-    
-    # Level 2: Mendalam (hanya jika lolos Level 1)
-    return level_2_deep_check(url)
+def save_state(state):
+    temporary = STATE_FILE + ".tmp"
+    with open(temporary, "w", encoding="utf-8") as handle:
+        json.dump(state, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    os.replace(temporary, STATE_FILE)
+
+
+def write_entries(path, header, entries):
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(header or ["#EXTM3U"]) + "\n")
+        for entry in entries:
+            handle.write("\n".join(entry) + "\n")
+
 
 def check_and_clean_playlists():
     if not os.path.exists(INPUT_M3U):
-        print(f"File {INPUT_M3U} tidak ditemukan.")
-        return
+        raise FileNotFoundError(INPUT_M3U)
 
-    print("Mulai memvalidasi channel dengan sistem 2 Level (Cepat & Mendalam)...")
+    main_header, main_entries = parse_entries(INPUT_M3U)
+    trash_header, trash_entries = parse_entries(TRASH_M3U)
+    state = load_state()
+    kept, archived, revived, still_archived = [], [], [], []
+    counts = {"active": 0, "transient": 0, "hard_failure": 0}
 
-    with open(INPUT_M3U, 'r', encoding='utf-8') as f:
-        lines = f.readlines()
+    def key_for(entry):
+        return entry_url(entry) or entry[0]
 
-    valid_channels = []
-    dead_channels = []
-    
-    current_inf = None
-    active_count = 0
-    dead_count = 0
-
-    for line in lines:
-        line_str = line.strip()
-        if line_str.startswith('#EXTINF:'):
-            current_inf = line_str
-        elif line_str and not line_str.startswith('#') and current_inf:
-            url = line_str
-            print(f"Menguji: {url}")
-            
-            if is_stream_valid_2levels(url):
-                valid_channels.append({'inf': current_inf, 'url': url})
-                active_count += 1
-                print(" -> [AKTIF (Lolos 2 Level)]")
+    for entry in main_entries:
+        url = entry_url(entry)
+        result = check_stream(entry)
+        counts[result] += 1
+        key = key_for(entry)
+        if result == "active":
+            state.pop(key, None)
+            kept.append(entry)
+            print(f"[AKTIF] {url}")
+        elif result == "transient":
+            # Preserve current channel and failure history on uncertain errors.
+            kept.append(entry)
+            print(f"[TIDAK PASTI - DIPERTAHANKAN] {url}")
+        else:
+            record = state.get(key, {})
+            failures = int(record.get("hard_failures", 0)) + 1
+            state[key] = {"hard_failures": failures, "last_status": "hard_failure",
+                          "last_checked": int(time.time())}
+            if failures >= HARD_FAILURES_BEFORE_ARCHIVE:
+                archived.append(entry)
+                print(f"[MATI TERKONFIRMASI {failures}x - ARSIP] {url}")
             else:
-                dead_channels.append({'inf': current_inf, 'url': url})
-                dead_count += 1
-                print(" -> [MATI / GAGAL]")
-            current_inf = None
+                kept.append(entry)
+                print(f"[GAGAL KERAS {failures}/{HARD_FAILURES_BEFORE_ARCHIVE} - TUNGGU] {url}")
 
-    # Proses Revival Check (Memulihkan link dari hapus.m3u dengan sistem 2 level)
-    existing_trash = load_existing_trash()
-    revived_count = 0
-    
-    if os.path.exists(TRASH_M3U):
-        print("\nMemeriksa kembali arsip link mati (Revival Check 2 Level)...")
-        with open(TRASH_M3U, 'r', encoding='utf-8') as f:
-            trash_lines = f.readlines()
-        
-        t_inf = None
-        remaining_trash = []
-        for line in trash_lines:
-            line_str = line.strip()
-            if line_str.startswith('#EXTINF:'):
-                t_inf = line_str
-            elif line_str and not line_str.startswith('#') and t_inf:
-                t_url = line_str
-                if is_stream_valid_2levels(t_url):
-                    print(f" -> [PULIH] {t_url} kembali aktif!")
-                    valid_channels.append({'inf': t_inf, 'url': t_url})
-                    revived_count += 1
-                else:
-                    remaining_trash.append({'inf': t_inf, 'url': t_url})
-                t_inf = None
-        
-        with open(TRASH_M3U, 'w', encoding='utf-8') as tf:
-            tf.write('#EXTM3U\n')
-            for item in remaining_trash:
-                tf.write(f"{item['inf']}\n{item['url']}\n")
-    
-    # Simpan playlist utama yang sudah bersih
-    header_line = '#EXTM3U url-tvg="https://raw.githubusercontent.com/ic-wan/iptv/main/epg-ich.xml.gz"'
-    with open(INPUT_M3U, 'w', encoding='utf-8') as f:
-        f.write(f"{header_line}\n")
-        for ch in valid_channels:
-            f.write(f"{ch['inf']}\n{ch['url']}\n")
+    # Revival only when a previously archived URL passes the full stream check.
+    for entry in trash_entries:
+        url = entry_url(entry)
+        result = check_stream(entry)
+        key = key_for(entry)
+        if result == "active":
+            state.pop(key, None)
+            kept.append(entry)
+            revived.append(entry)
+            print(f"[PULIH] {url}")
+        else:
+            still_archived.append(entry)
+            if result == "hard_failure":
+                record = state.get(key, {})
+                state[key] = {"hard_failures": int(record.get("hard_failures", 1)) + 1,
+                              "last_status": "hard_failure",
+                              "last_checked": int(time.time())}
+            print(f"[ARSIP DIPERTAHANKAN: {result}] {url}")
 
-    # Masukkan link mati baru ke hapus.m3u
-    if dead_channels:
-        mode = 'a' if os.path.exists(TRASH_M3U) else 'w'
-        with open(TRASH_M3U, mode, encoding='utf-8') as tf:
-            if mode == 'w':
-                tf.write('#EXTM3U\n')
-            for ch in dead_channels:
-                if ch['url'] not in existing_trash:
-                    tf.write(f"{ch['inf']}\n{ch['url']}\n")
+    write_entries(INPUT_M3U, main_header, kept)
+    write_entries(TRASH_M3U, trash_header or ["#EXTM3U"], still_archived + archived)
+    save_state(state)
 
-    print(f"\nSelesai! Aktif: {active_count} | Masuk Arsip Mati: {dead_count} | Dipulihkan: {revived_count}")
+    print("\n=== RINGKASAN PEMERIKSAAN STREAM ===")
+    print(f"Aktif                  : {counts['active']}")
+    print(f"Gagal sementara        : {counts['transient']} (dipertahankan)")
+    print(f"Gagal keras percobaan  : {counts['hard_failure']}")
+    print(f"Masuk arsip baru       : {len(archived)}")
+    print(f"Dipulihkan             : {len(revived)}")
+    print(f"Masih dalam arsip      : {len(still_archived)}")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     check_and_clean_playlists()
