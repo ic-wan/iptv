@@ -46,6 +46,28 @@ KNOWN_INDONESIAN_NAMES = {
     "rctv indonesia", "tvri world", "the indonesia channel",
 }
 
+# Names that are known to be foreign even if a provider publishes a misleading .id ID.
+KNOWN_FOREIGN_NAMES = {"nhk world japan", "nhk world"}
+
+# Classify foreign channels into an existing genre group when the name is clear.
+FOREIGN_GROUP_RULES = (
+    ("Kids", ("kids", "kid", "children", "cartoon", "animation", "baby shark",
+              "nickelodeon", "disney", "junior", "moonbug", "pbs kids")),
+    ("Sports", ("sport", "sports", "football", "soccer", "cricket", "tennis",
+                "basketball", "nba", "racing", "motorsport", "boxing", "wrestling")),
+    ("News", ("news", "al jazeera", "bbc world", "france 24", "euronews",
+              "bloomberg", "cnn", "cnbc", "dw ")),
+    ("Documentary", ("documentary", "documentaries", "discovery", "history",
+                     "national geographic", "nat geo", "animal planet", "knowledge")),
+    ("Movies", ("movie", "movies", "cinema", "film", "hbo", "cinemax",
+                "warner tv", "celestial")),
+    ("Music", ("music", "mtv", "vh1", "vevo", "concert")),
+    ("Travels", ("travel", "travels", "drone tv", "intravel")),
+    ("Radio", ("radio", "fm ")),
+    ("Entertainment", ("entertainment", "comedy", "laugh", "sitcom", "variety",
+                       "fashion", "lifestyle", "cooking", "food")),
+)
+
 USER_AGENT = "Mozilla/5.0 (compatible; ic-wan-iptv-grabber/1.0)"
 
 
@@ -153,6 +175,9 @@ def keyword_match(name, keywords):
 
 
 def has_indonesia_marker(extinf, name, keywords):
+    normalized = normalize_name(name)
+    if normalized in KNOWN_FOREIGN_NAMES:
+        return False
     attrs = attributes(extinf)
     country = attrs.get("tvg-country", "").strip().casefold()
     tvg_id = attrs.get("tvg-id", "").strip().casefold()
@@ -164,7 +189,6 @@ def has_indonesia_marker(extinf, name, keywords):
         return True
     if group in {"indonesia", "id"}:
         return True
-    normalized = normalize_name(name)
     if normalized in KNOWN_INDONESIAN_NAMES:
         return True
     if keyword_match(name, keywords):
@@ -191,6 +215,14 @@ def set_group(extinf, group):
                   rf'\1 group-title="{group}"', extinf, count=1)
 
 
+def classify_foreign_group(name):
+    normalized = normalize_name(name)
+    for group, markers in FOREIGN_GROUP_RULES:
+        if any(marker in normalized for marker in markers):
+            return group
+    return "International"
+
+
 def set_existing_local_group(entry, keywords):
     if not entry:
         return entry
@@ -202,8 +234,8 @@ def set_existing_local_group(entry, keywords):
     if has_indonesia_marker(entry[0], name, keywords):
         entry[0] = set_group(entry[0], classify_group(name))
     else:
-        # Retain the channel but stop falsely labelling international channels as local.
-        entry[0] = set_group(entry[0], "Uncategorized")
+        # Foreign channels go to a matching genre group, otherwise International.
+        entry[0] = set_group(entry[0], classify_foreign_group(name))
     return entry
 
 
