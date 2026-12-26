@@ -31,25 +31,30 @@ jobs:
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
-      - name: 1. Run Grabber Script
+      - name: 1. Discover Indonesian M3U sources
+        run: python discover_m3u_sources.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 2. Run Grabber Script
         run: python grab_indo_m3u.py
 
-      - name: 2. Run 2-Level Link Checker
+      - name: 3. Run 2-Level Link Checker
         run: python check_m3u.py
 
-      - name: 3. Run Global Blacklist Filter
+      - name: 4. Run Global Blacklist Filter
         run: python apply_blacklist.py
 
-      - name: 4. Run Program List Generator
+      - name: 5. Run Program List Generator
         run: python generate_program_list.py
 
       - name: 5. Run EPG unit tests
         run: python -m unittest discover -s tests -v
 
-      - name: 5. Run EPG Generator (active schedules only)
+      - name: 6. Run EPG Generator (active schedules only)
         run: python generate_epg.py
 
-      - name: 6. Validate generated playlist and EPG
+      - name: 7. Validate generated playlist and EPG
         run: |
           python - <<'PY'
           import gzip
@@ -74,7 +79,7 @@ jobs:
           print(f"Validasi OK: {len(channels)} channel EPG, {len(programmes)} programme.")
           PY
 
-      - name: 7. Update README with Program List
+      - name: 8. Update README with Program List
         run: |
           python - <<'PY'
           with open("List_program.txt", "r", encoding="utf-8") as f:
@@ -105,4 +110,4 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "Auto-update: IPTV playlist and active EPG schedules"
-          file_pattern: ich-iptv.m3u hapus.m3u epg-ich.xml.gz stream_health_state.json List_program.txt README.md
+          file_pattern: ich-iptv.m3u hapus.m3u epg-ich.xml.gz stream_health_state.json m3u_discovered.txt List_program.txt README.md
