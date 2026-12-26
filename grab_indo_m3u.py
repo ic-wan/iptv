@@ -43,7 +43,7 @@ KNOWN_INDONESIAN_NAMES = {
     "lingkar tv", "dhoho tv", "ficom channel", "sangaji tv",
     "surau tv", "pk tv", "pktv", "kilisuci tv", "eman tv",
     "bn channel", "nusantara tv", "jawa pos tv", "rajawali tv",
-    "rctv", "rctv indonesia", "st tv", "tvri world", "the indonesia channel",
+    "rctv indonesia", "tvri world", "the indonesia channel",
 }
 
 USER_AGENT = "Mozilla/5.0 (compatible; ic-wan-iptv-grabber/1.0)"
