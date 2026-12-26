@@ -223,7 +223,16 @@ def check_and_clean_playlists():
     counts = {"active": 0, "transient": 0, "hard_failure": 0}
 
     def key_for(entry):
-        return entry_url(entry) or entry[0]
+        url = entry_url(entry) or entry[0]
+        return hashlib.sha256(url.encode("utf-8")).hexdigest()
+
+    def safe_display_url(url):
+        parsed = urllib.parse.urlsplit(url)
+        host = parsed.hostname or parsed.netloc
+        if parsed.port:
+            host = f"{host}:{parsed.port}"
+        suffix = " [query disembunyikan]" if parsed.query else ""
+        return urllib.parse.urlunsplit((parsed.scheme, host, parsed.path, "", "")) + suffix
 
     for entry in main_entries:
         url = entry_url(entry)
@@ -233,11 +242,11 @@ def check_and_clean_playlists():
         if result == "active":
             state.pop(key, None)
             kept.append(entry)
-            print(f"[AKTIF] {url}")
+            print(f"[AKTIF] {safe_display_url(url)}")
         elif result == "transient":
             # Preserve current channel and failure history on uncertain errors.
             kept.append(entry)
-            print(f"[TIDAK PASTI - DIPERTAHANKAN] {url}")
+            print(f"[TIDAK PASTI - DIPERTAHANKAN] {safe_display_url(url)}")
         else:
             record = state.get(key, {})
             failures = int(record.get("hard_failures", 0)) + 1
@@ -245,10 +254,10 @@ def check_and_clean_playlists():
                           "last_checked": int(time.time())}
             if failures >= HARD_FAILURES_BEFORE_ARCHIVE:
                 archived.append(entry)
-                print(f"[MATI TERKONFIRMASI {failures}x - ARSIP] {url}")
+                print(f"[MATI TERKONFIRMASI {failures}x - ARSIP] {safe_display_url(url)}")
             else:
                 kept.append(entry)
-                print(f"[GAGAL KERAS {failures}/{HARD_FAILURES_BEFORE_ARCHIVE} - TUNGGU] {url}")
+                print(f"[GAGAL KERAS {failures}/{HARD_FAILURES_BEFORE_ARCHIVE} - TUNGGU] {safe_display_url(url)}")
 
     # Revival only when a previously archived URL passes the full stream check.
     for entry in trash_entries:
@@ -259,7 +268,7 @@ def check_and_clean_playlists():
             state.pop(key, None)
             kept.append(entry)
             revived.append(entry)
-            print(f"[PULIH] {url}")
+            print(f"[PULIH] {safe_display_url(url)}")
         else:
             still_archived.append(entry)
             if result == "hard_failure":
@@ -267,7 +276,7 @@ def check_and_clean_playlists():
                 state[key] = {"hard_failures": int(record.get("hard_failures", 1)) + 1,
                               "last_status": "hard_failure",
                               "last_checked": int(time.time())}
-            print(f"[ARSIP DIPERTAHANKAN: {result}] {url}")
+            print(f"[ARSIP DIPERTAHANKAN: {result}] {safe_display_url(url)}")
 
     write_entries(INPUT_M3U, main_header, kept)
     write_entries(TRASH_M3U, trash_header or ["#EXTM3U"], still_archived + archived)
