@@ -85,7 +85,7 @@ jobs:
           PY
             grep -q '^#EXTINF:' "$GITHUB_WORKSPACE/youtube.m3u8"
           else
-            printf '#EXTM3U\\n' > youtube.m3u8
+            printf '#EXTM3U\n' > youtube.m3u8
           fi
 
       - name: 2. Run Grabber Script
