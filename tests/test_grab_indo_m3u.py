@@ -44,7 +44,7 @@ class IndonesianGrabberTests(unittest.TestCase):
             "https://example.test/nhk.m3u8",
         ]
         updated = grab_indo_m3u.set_existing_local_group(entry, [])
-        self.assertIn('group-title="Uncategorized"', updated[0])
+        self.assertIn('group-title="International"', updated[0])
 
     def test_nhk_world_moves_to_international_not_lokal(self):
         entry = [
