@@ -58,6 +58,9 @@ KNOWN_FOREIGN_NAMES = {
     "fashion tv", "knowledge", "jordan sport", "teledeporte", "xtrem sports",
     "warner tv", "warner tv asia", "tv5 monde", "tve internacional america",
     "tve star", "tve star hd", "atv turkiye",
+    # Additional foreign entries found in the current playlist audit.
+    "iunior tv", "cao bang tv", "love the planet", "inter tv", "a para",
+    "maezer semay tv", "radio 51 tv",
     "Хузур ТВ".casefold(),
 }
 
