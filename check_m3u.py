@@ -132,8 +132,8 @@ def fetch_segment(segment_url, headers):
         status, content_type, payload = request_bytes(segment_url, headers, 4096)
         if 200 <= status < 300 and looks_like_media(payload, content_type):
             return "active"
-        if 400 <= status < 500 and status not in (401, 403, 408, 429):
-            return "hard_failure"
+        if status >= 400:
+            return classify_http_error(status)
         return "transient"
     except urllib.error.HTTPError as exc:
         return classify_http_error(exc.code)
