@@ -63,25 +63,74 @@ jobs:
         run: |
           python - <<'PY'
           import gzip
+          import re
+          from datetime import datetime, timezone
           import xml.etree.ElementTree as ET
 
           with open("ich-iptv.m3u", encoding="utf-8") as f:
-              playlist = f.read()
-          if not playlist.lstrip().startswith("#EXTM3U"):
+              lines = [line.strip() for line in f]
+          if not lines or not lines[0].lstrip("\\ufeff").startswith("#EXTM3U"):
               raise SystemExit("Playlist tidak memiliki header #EXTM3U")
+
+          entries = []
+          current = None
+          for line in lines[1:]:
+              if line.startswith("#EXTINF:"):
+                  if current is not None:
+                      entries.append(current)
+                  current = {"has_url": False, "id": None}
+                  match = re.search(r'\\btvg-id="([^"]*)"', line, re.I)
+                  current["id"] = match.group(1).strip() if match else None
+              elif current is not None and line and not line.startswith("#"):
+                  current["has_url"] = True
+          if current is not None:
+              entries.append(current)
+          if not entries:
+              raise SystemExit("Playlist hasil proses kosong: tidak ada entri EXTINF")
+          malformed = sum(not entry["has_url"] for entry in entries)
+          if malformed:
+              raise SystemExit(f"Playlist memiliki {malformed} entri tanpa URL stream")
+          playlist_ids = {entry["id"] for entry in entries if entry["id"]}
 
           with gzip.open("epg-ich.xml.gz", "rb") as f:
               root = ET.fromstring(f.read())
+          if root.tag != "tv":
+              raise SystemExit("Root EPG bukan <tv>")
           channels = root.findall("channel")
           programmes = root.findall("programme")
           if not channels or not programmes:
               raise SystemExit("EPG kosong: channel/programme wajib tersedia")
-          channel_ids = {ch.get("id") for ch in channels}
+          channel_ids = {ch.get("id") for ch in channels if ch.get("id")}
+          if not channel_ids.issubset(playlist_ids):
+              raise SystemExit(
+                  f"EPG memuat {len(channel_ids - playlist_ids)} channel yang tidak ada di playlist"
+              )
           orphaned = [p.get("channel") for p in programmes
                       if p.get("channel") not in channel_ids]
           if orphaned:
               raise SystemExit(f"EPG memiliki programme tanpa channel: {len(orphaned)}")
-          print(f"Validasi OK: {len(channels)} channel EPG, {len(programmes)} programme.")
+
+          now = datetime.now(timezone.utc)
+          expired = 0
+          malformed_time = 0
+          for programme in programmes:
+              try:
+                  stop = datetime.strptime(
+                      programme.get("stop", "")[:14], "%Y%m%d%H%M%S"
+                  ).replace(tzinfo=timezone.utc)
+                  if stop <= now:
+                      expired += 1
+              except ValueError:
+                  malformed_time += 1
+          if expired or malformed_time:
+              raise SystemExit(
+                  f"EPG tidak segar/valid: {expired} programme kedaluwarsa, "
+                  f"{malformed_time} timestamp stop tidak valid"
+              )
+          print(
+              f"Validasi OK: {len(entries)} entri playlist, "
+              f"{len(channels)} channel EPG, {len(programmes)} programme aktif."
+          )
           PY
 
       - name: 10. Update README with Program List
