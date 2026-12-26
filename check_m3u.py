@@ -333,8 +333,18 @@ def check_and_clean_playlists():
         suffix = " [query disembunyikan]" if parsed.query else ""
         return urllib.parse.urlunsplit((parsed.scheme, host, parsed.path, "", "")) + suffix
 
+    # Exact URL identity is intentional: query strings can carry signed stream
+    # tokens, so do not normalize away query parameters when deduplicating.
+    seen_urls = set()
+    main_urls = set()
     for entry in main_entries:
         url = entry_url(entry)
+        identity = url or entry[0]
+        if identity in main_urls:
+            print(f"[DUPLIKAT PLAYLIST DIABAIKAN] {safe_display_url(url)}")
+            continue
+        main_urls.add(identity)
+        seen_urls.add(identity)
         result = check_stream(entry)
         counts[result] += 1
         key = key_for(entry)
@@ -361,6 +371,13 @@ def check_and_clean_playlists():
     # Revival only when a previously archived URL passes the full stream check.
     for entry in trash_entries:
         url = entry_url(entry)
+        identity = url or entry[0]
+        # A URL already present in the main playlist must not be checked and
+        # revived a second time from the archive in the same cycle.
+        if identity in seen_urls:
+            print(f"[DUPLIKAT ARSIP DIABAIKAN] {safe_display_url(url)}")
+            continue
+        seen_urls.add(identity)
         result = check_stream(entry)
         key = key_for(entry)
         if result == "active":
