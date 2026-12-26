@@ -308,12 +308,16 @@ def merge_youtube_entries(existing, generated, status):
     non_youtube = [entry for entry in existing if entry not in old_youtube]
     if not isinstance(status, dict):
         return existing, "status_missing"
-    try:
-        ok = int(status.get("ok", 0))
-        failed = int(status.get("failed", 0))
-        expanded = int(status.get("expanded", 0))
-    except (TypeError, ValueError):
+    required = ("ok", "failed", "expanded")
+    if any(
+        key not in status
+        or isinstance(status[key], bool)
+        or not isinstance(status[key], int)
+        or status[key] < 0
+        for key in required
+    ):
         return existing, "status_invalid"
+    ok, failed, expanded = (status[key] for key in required)
     if ok <= 0:
         return existing, "no_success"
     if failed == 0 and expanded >= ok:
