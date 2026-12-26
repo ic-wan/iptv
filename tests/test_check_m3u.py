@@ -49,6 +49,22 @@ class StreamCheckerTests(unittest.TestCase):
         finally:
             check_m3u.fetch_segment = original
 
+    def test_second_segment_can_confirm_stream_when_first_is_unavailable(self):
+        original = check_m3u.fetch_segment
+        try:
+            check_m3u.fetch_segment = lambda url, headers: (
+                "hard_failure" if url.endswith("seg-1.ts") else "active"
+            )
+            payload = b"#EXTM3U\n#EXT-X-TARGETDURATION:6\nseg-1.ts\nseg-2.ts\n"
+            self.assertEqual(
+                check_m3u.validate_hls_media(
+                    "https://example.test/hls/index.m3u8", {}, payload
+                ),
+                "active",
+            )
+        finally:
+            check_m3u.fetch_segment = original
+
     def test_empty_hls_playlist_is_not_declared_dead(self):
         payload = b"#EXTM3U\n#EXT-X-TARGETDURATION:6\n"
         self.assertEqual(
