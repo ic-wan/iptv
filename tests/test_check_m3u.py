@@ -111,6 +111,26 @@ class StreamCheckerTests(unittest.TestCase):
         finally:
             check_m3u.request_bytes = original
 
+    def test_dash_segment_template_resolves_first_number(self):
+        original = check_m3u.request_bytes
+        requested = []
+        try:
+            def fake_request(url, headers, limit=check_m3u.MAX_PLAYLIST_BYTES):
+                requested.append(url)
+                if url.endswith(".mpd"):
+                    return 200, "application/dash+xml", (
+                        b'<MPD><Period><AdaptationSet><SegmentTemplate media="chunk-$Number$.m4s" startNumber="7"/>'
+                        b'<Representation id="video-main"/></AdaptationSet></Period></MPD>'
+                    )
+                return 200, "video/mp4", b"\x00\x00\x00\x18ftypisom"
+            check_m3u.request_bytes = fake_request
+            self.assertEqual(check_m3u.check_stream([
+                '#EXTINF:-1,Channel', 'https://example.test/live.mpd'
+            ]), "active")
+            self.assertEqual(requested[-1], "https://example.test/chunk-7.m4s")
+        finally:
+            check_m3u.request_bytes = original
+
     def test_dash_json_segment_response_is_transient(self):
         original = check_m3u.request_bytes
         try:
