@@ -251,5 +251,12 @@ class StreamCheckerTests(unittest.TestCase):
                  check_m3u.check_stream) = old_values
 
 
+    def test_raw_youtube_watch_url_is_not_archived_as_dead_media(self):
+        entry = [
+            '#EXTINF:-1 group-title="Youtube",Test Live',
+            'https://www.youtube.com/watch?v=abcdefghijk',
+        ]
+        self.assertEqual(check_m3u.check_stream(entry), "transient")
+
 if __name__ == "__main__":
     unittest.main()
