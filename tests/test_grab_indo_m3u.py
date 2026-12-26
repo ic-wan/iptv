@@ -190,7 +190,7 @@ class IndonesianGrabberTests(unittest.TestCase):
             "https://example.test/fresh.m3u8",
         ]]
         result, mode = grab_indo_m3u.merge_youtube_entries(
-            old, fresh, {"ok": 2, "failed": 0, "expanded": 2}
+            old, fresh, {"ok": 2, "failed": 0, "expanded": 2, "truncated": 0}
         )
         urls = [grab_indo_m3u.get_url(entry) for entry in result]
         self.assertEqual(mode, "complete_replace:1")
@@ -208,7 +208,7 @@ class IndonesianGrabberTests(unittest.TestCase):
             "https://example.test/fresh.m3u8",
         ]]
         result, mode = grab_indo_m3u.merge_youtube_entries(
-            old, fresh, {"ok": 1, "failed": 2, "expanded": 3}
+            old, fresh, {"ok": 1, "failed": 2, "expanded": 3, "truncated": 0}
         )
         urls = [grab_indo_m3u.get_url(entry) for entry in result]
         self.assertEqual(mode, "partial_preserve:1")
@@ -225,12 +225,30 @@ class IndonesianGrabberTests(unittest.TestCase):
             "https://example.test/fresh-channel.m3u8",
         ]]
         result, mode = grab_indo_m3u.merge_youtube_entries(
-            old, fresh, {"ok": 30, "failed": 0, "expanded": 30}
+            old, fresh, {"ok": 30, "failed": 0, "expanded": 30, "truncated": 1}
         )
         urls = [grab_indo_m3u.get_url(entry) for entry in result]
         self.assertEqual(mode, "partial_preserve:1")
         self.assertIn("https://example.test/old-channel.m3u8", urls)
         self.assertIn("https://example.test/fresh-channel.m3u8", urls)
+
+
+    def test_large_independent_video_list_can_replace_stale_entries(self):
+        old = [[
+            '#EXTINF:-1 group-title="Youtube",Old stale',
+            "https://example.test/old.m3u8",
+        ]]
+        fresh = [[
+            '#EXTINF:-1 group-title="Youtube",Fresh 100',
+            "https://example.test/fresh-100.m3u8",
+        ]]
+        result, mode = grab_indo_m3u.merge_youtube_entries(
+            old, fresh, {"ok": 100, "failed": 0, "expanded": 100, "truncated": 0}
+        )
+        urls = [grab_indo_m3u.get_url(entry) for entry in result]
+        self.assertEqual(mode, "complete_replace:1")
+        self.assertNotIn("https://example.test/old.m3u8", urls)
+        self.assertIn("https://example.test/fresh-100.m3u8", urls)
 
     def test_partial_youtube_refresh_deduplicates_existing_url(self):
         old = [[
@@ -242,7 +260,7 @@ class IndonesianGrabberTests(unittest.TestCase):
             "https://example.test/same.m3u8",
         ]]
         result, mode = grab_indo_m3u.merge_youtube_entries(
-            old, fresh, {"ok": 1, "failed": 1, "expanded": 2}
+            old, fresh, {"ok": 1, "failed": 1, "expanded": 2, "truncated": 0}
         )
         self.assertEqual(len(result), 1)
         self.assertEqual(mode, "partial_preserve:0")
