@@ -24,6 +24,14 @@ class StreamCheckerTests(unittest.TestCase):
             self.assertEqual(check_m3u.entry_url(entries[0]),
                              "https://example.test/live.m3u8?token=abc")
 
+    def test_custom_user_agent_from_extinf_is_used(self):
+        entry = [
+            '#EXTINF:-1 http-user-agent="SpecialAgent" group-title="Lokal",Channel',
+            'https://example.test/live.m3u8',
+        ]
+        headers = check_m3u.entry_headers(entry, check_m3u.entry_url(entry))
+        self.assertEqual(headers["User-Agent"], "SpecialAgent")
+
     def test_http_404_is_hard_failure(self):
         self.assertEqual(check_m3u.classify_http_error(404), "hard_failure")
 
