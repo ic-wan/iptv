@@ -242,10 +242,12 @@ def load_geo_lock_entries(path=GEO_LOCK_FILE):
 
 
 def is_geo_locked(extinf, name, verified_entries=None):
-    # Preserve legacy explicit geo-block annotations as a known classification.
+    # Preserve existing explicit grouping and legacy annotations.
+    attrs = attributes(extinf)
+    if (attrs.get("group-title") or "").strip().casefold() == "geo-lock":
+        return True
     if re.search(r"\[geo[- ]?blocked\]", extinf, re.I):
         return True
-    attrs = attributes(extinf)
     values = {normalize_name(name), (attrs.get("tvg-id") or "").strip().casefold()}
     configured = verified_entries or set()
     return bool(values & configured)
