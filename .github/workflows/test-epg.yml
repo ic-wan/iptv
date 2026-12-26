@@ -1,4 +1,4 @@
-name: IPTV EPG Unit Tests
+name: IPTV Pipeline Unit Tests
 
 on:
   push:
