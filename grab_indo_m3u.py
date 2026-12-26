@@ -320,7 +320,10 @@ def merge_youtube_entries(existing, generated, status):
     ok, failed, expanded = (status[key] for key in required)
     if ok <= 0:
         return existing, "no_success"
-    if failed == 0 and expanded >= ok:
+    # The currently integrated legacy grabber caps playlist expansion at
+    # 30 items. Hitting that cap cannot prove the source playlist is complete,
+    # even when every extracted item succeeded. Preserve old entries instead.
+    if failed == 0 and expanded >= ok and expanded < 30:
         result = non_youtube
         mode = "complete_replace"
     else:
