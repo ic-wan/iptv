@@ -43,6 +43,9 @@ jobs:
       - name: 4. Run Program List Generator
         run: python generate_program_list.py
 
+      - name: 5. Run EPG unit tests
+        run: python -m unittest discover -s tests -v
+
       - name: 5. Run EPG Generator (active schedules only)
         run: python generate_epg.py
 
