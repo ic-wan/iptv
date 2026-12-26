@@ -2,9 +2,16 @@ name: Update IPTV Playlist & EPG
 
 on:
   schedule:
-    # Dijalankan setiap 7 hari sekali pada jam 16:00 UTC (Jam 23:00 WIB)
-    - cron: '0 16 * * 5'
+    # 03:00 WIB setiap hari = 20:00 UTC hari sebelumnya
+    - cron: '0 20 * * *'
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-iptv-playlist-epg
+  cancel-in-progress: false
 
 jobs:
   update-playlist:
@@ -13,11 +20,13 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.11'
 
       - name: Install Dependencies
         run: |
@@ -36,12 +45,37 @@ jobs:
       - name: 4. Run Program List Generator
         run: python generate_program_list.py
 
-      - name: 5. Run EPG Generator
+      - name: 5. Run EPG Generator (active schedules only)
         run: python generate_epg.py
 
-      - name: 6. Update README with Program List (Active Only)
+      - name: 6. Validate generated playlist and EPG
         run: |
-          python -c '
+          python - <<'PY'
+          import gzip
+          import xml.etree.ElementTree as ET
+
+          with open("ich-iptv.m3u", encoding="utf-8") as f:
+              playlist = f.read()
+          if not playlist.lstrip().startswith("#EXTM3U"):
+              raise SystemExit("Playlist tidak memiliki header #EXTM3U")
+
+          with gzip.open("epg-ich.xml.gz", "rb") as f:
+              root = ET.fromstring(f.read())
+          channels = root.findall("channel")
+          programmes = root.findall("programme")
+          if not channels or not programmes:
+              raise SystemExit("EPG kosong: channel/programme wajib tersedia")
+          channel_ids = {ch.get("id") for ch in channels}
+          orphaned = [p.get("channel") for p in programmes
+                      if p.get("channel") not in channel_ids]
+          if orphaned:
+              raise SystemExit(f"EPG memiliki programme tanpa channel: {len(orphaned)}")
+          print(f"Validasi OK: {len(channels)} channel EPG, {len(programmes)} programme.")
+          PY
+
+      - name: 7. Update README with Program List
+        run: |
+          python - <<'PY'
           with open("List_program.txt", "r", encoding="utf-8") as f:
               prog_content = f.read()
 
@@ -53,23 +87,21 @@ jobs:
 
           start_marker = "<!-- START_PROGRAM_LIST -->"
           end_marker = "<!-- END_PROGRAM_LIST -->"
-
-          new_section = f"{start_marker}\n```text\n{prog_content.strip()}\n```\n{end_marker}"
+          new_section = f"{start_marker}\n\x60\x60\x60text\n{prog_content.strip()}\n\x60\x60\x60\n{end_marker}"
 
           if start_marker in readme and end_marker in readme:
-              parts = readme.split(start_marker)
-              before = parts[0]
-              after = readme.split(end_marker)[1]
-              new_readme = before + new_section + after
+              before = readme.split(start_marker)[0]
+              after = readme.split(end_marker, 1)[1]
+              readme = before + new_section + after
           else:
-              new_readme = readme.strip() + "\n\n## 📺 Live Program List\n" + new_section + "\n"
+              readme = readme.rstrip() + "\n\n## 📺 Live Program List\n" + new_section + "\n"
 
           with open("README.md", "w", encoding="utf-8") as f:
-              f.write(new_readme)
-          '
+              f.write(readme)
+          PY
 
       - name: Commit and push changes
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "Auto-update: IPTV pipelines, EPG, and README.md"
-          file_pattern: ich-iptv.m3u hapus.m3u epg-ich.xml.gz List_program.txt blacklist_program.txt keyword.txt epg_source.txt README.md
+          commit_message: "Auto-update: IPTV playlist and active EPG schedules"
+          file_pattern: ich-iptv.m3u hapus.m3u epg-ich.xml.gz List_program.txt README.md
