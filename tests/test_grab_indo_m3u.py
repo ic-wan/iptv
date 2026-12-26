@@ -79,7 +79,7 @@ class IndonesianGrabberTests(unittest.TestCase):
             ("Inter TV (1080p)", "International"),
             ("A Para (1080p)", "International"),
             ("MaEzer Semay TV (1080p)", "International"),
-            ("Radio 51 TV", "International"),
+            ("Radio 51 TV", "Radio"),
         ]
         for name, expected_group in cases:
             with self.subTest(name=name):
