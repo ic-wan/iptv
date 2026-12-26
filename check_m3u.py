@@ -61,7 +61,7 @@ def entry_headers(entry, url):
     for attr, header in (("http-user-agent", "User-Agent"),
                          ("http-referrer", "Referer"),
                          ("http-referer", "Referer")):
-        match = re.search(r'\\b' + re.escape(attr) + r'="([^"]*)"', extinf, re.I)
+        match = re.search(r'\b' + re.escape(attr) + r'="([^"]*)"', extinf, re.I)
         if match:
             headers[header] = match.group(1)
     # Honor common VLC options stored between EXTINF and the stream URL.
