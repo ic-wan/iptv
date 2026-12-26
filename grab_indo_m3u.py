@@ -78,7 +78,12 @@ def load_blacklist(path):
 
 
 def load_sources(path):
-    return load_lines(path)
+    sources = []
+    for source_path in (path, "m3u_discovered.txt"):
+        for url in load_lines(source_path):
+            if url not in sources:
+                sources.append(url)
+    return sources
 
 
 def download_m3u(url):
