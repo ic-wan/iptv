@@ -36,6 +36,23 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: 2a. Generate YouTube live playlist
+        run: |
+          if [ -f youtube_source.txt ] && grep -Ev '^[[:space:]]*(#|$)' youtube_source.txt | grep -q .; then
+            cp youtube_source.txt /tmp/youtubeLink.txt
+            cp /tmp/youtubeLink.txt ../youtubeLink.txt
+            git clone --depth 1 --branch fix/yt-dlp-live-engine https://github.com/ic-wan/YouTubeToM3U8.git /tmp/YouTubeToM3U8
+            cp youtube_source.txt /tmp/YouTubeToM3U8/youtubeLink.txt
+            cd /tmp/YouTubeToM3U8
+            python -m pip install --upgrade pip
+            pip install -r requirements.txt
+            python YouTubeLinkGrabber.py > "$GITHUB_WORKSPACE/youtube.m3u8"
+            grep -q '^#EXTINF:' "$GITHUB_WORKSPACE/youtube.m3u8"
+            cd "$GITHUB_WORKSPACE"
+          else
+            printf '#EXTM3U\\n' > youtube.m3u8
+          fi
+
       - name: 2. Run Grabber Script
         run: python grab_indo_m3u.py
 
@@ -173,4 +190,4 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "Auto-update: IPTV playlist and active EPG schedules"
-          file_pattern: ich-iptv.m3u hapus.m3u epg-ich.xml.gz stream_health_state.json m3u_discovered.txt epg_discovered.txt List_program.txt README.md
+          file_pattern: ich-iptv.m3u hapus.m3u epg-ich.xml.gz stream_health_state.json m3u_discovered.txt epg_discovered.txt youtube.m3u8 List_program.txt README.md
