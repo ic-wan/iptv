@@ -156,8 +156,9 @@ def map_source_channels(source_channels, m3u_channels):
 
         if target:
             target_key = candidate_key(target)
-            if target_key and target_key not in used_m3u_ids:
-                mapping[source_id] = source
+            target_tvg_id = target["id"].strip()
+            if target_key and target_tvg_id and target_key not in used_m3u_ids:
+                mapping[source_id] = (source, target_tvg_id)
                 used_m3u_ids.add(target_key)
     return mapping
 
@@ -184,23 +185,33 @@ def generate_filtered_epg():
             source_nonempty = set()
 
             for programme in root.findall("programme"):
-                channel_id = (programme.get("channel") or "").strip()
-                if channel_id not in source_map:
+                source_channel_id = (programme.get("channel") or "").strip()
+                if source_channel_id not in source_map:
                     continue
                 if not is_usable_programme(programme, now):
                     continue
 
-                # Key makes duplicate schedules from overlapping sources collapse.
-                key = (channel_id, programme.get("start", ""),
+                source_channel, target_tvg_id = source_map[source_channel_id]
+                # EPG IDs must match the playlist tvg-id even when the source
+                # was matched by channel name rather than by an exact ID.
+                output_programme = ET.fromstring(ET.tostring(programme, encoding="utf-8"))
+                output_programme.set("channel", target_tvg_id)
+                key = (target_tvg_id, programme.get("start", ""),
                        programme.get("stop", ""),
                        "|".join((n.text or "").strip()
                                 for n in programme.findall("title")))
-                merged_programmes[channel_id][key] = programme
-                source_nonempty.add(channel_id)
+                merged_programmes[target_tvg_id][key] = output_programme
+                source_nonempty.add(target_tvg_id)
                 source_programmes += 1
 
-            for channel_id in source_nonempty:
-                merged_channels[channel_id] = source_map[channel_id]
+            for target_tvg_id in source_nonempty:
+                source_channel = next(
+                    source for source, mapped_id in source_map.values()
+                    if mapped_id == target_tvg_id
+                )
+                output_channel = ET.fromstring(ET.tostring(source_channel, encoding="utf-8"))
+                output_channel.set("id", target_tvg_id)
+                merged_channels[target_tvg_id] = output_channel
             source_stats.append((url, len(source_map), source_programmes))
             print(f"[OK] {url}: {len(source_map)} channel cocok, "
                   f"{source_programmes} jadwal valid dan belum kedaluwarsa.")
