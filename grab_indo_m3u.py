@@ -63,7 +63,7 @@ KNOWN_FOREIGN_NAMES = {
 FOREIGN_GROUP_RULES = (
     ("Kids", ("kids", "kid", "children", "cartoon", "animation", "baby shark",
               "nickelodeon", "disney", "junior", "moonbug", "pbs kids")),
-    ("Sports", ("sport", "sports", "football", "soccer", "cricket", "tennis",
+    ("Sports", ("sport", "sports", "a spor", "football", "soccer", "cricket", "tennis",
                 "basketball", "nba", "racing", "motorsport", "boxing", "wrestling")),
     ("News", ("news", "al jazeera", "bbc world", "france 24", "euronews",
               "bloomberg", "cnn", "cnbc", "dw ")),
@@ -84,7 +84,7 @@ USER_AGENT = "Mozilla/5.0 (compatible; ic-wan-iptv-grabber/1.0)"
 def normalize_name(value):
     value = (value or "").casefold()
     value = re.sub(r"\([^)]*\)|\[[^]]*\]", " ", value)
-    value = re.sub(r"[^\\w]+", " ", value)
+    value = re.sub(r"[^\w]+", " ", value)
     return " ".join(value.split())
 
 
