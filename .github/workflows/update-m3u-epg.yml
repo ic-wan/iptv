@@ -39,7 +39,7 @@ jobs:
       - name: 2a. Generate YouTube live playlist
         run: |
           if [ -f youtube_source.txt ] && grep -Ev '^[[:space:]]*(#|$)' youtube_source.txt | grep -q .; then
-            git clone --depth 1 --branch fix/yt-dlp-live-engine https://github.com/ic-wan/YouTubeToM3U8.git /tmp/YouTubeToM3U8
+            git clone --depth 1 --branch main https://github.com/ic-wan/YouTubeToM3U8.git /tmp/YouTubeToM3U8
             cp youtube_source.txt /tmp/YouTubeToM3U8/youtubeLink.txt
             cd /tmp/YouTubeToM3U8
             python -m pip install --upgrade pip
