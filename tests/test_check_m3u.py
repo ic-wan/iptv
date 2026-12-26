@@ -265,9 +265,9 @@ class StreamCheckerTests(unittest.TestCase):
             state_path = os.path.join(directory, "state.json")
             with open(main_path, "w", encoding="utf-8") as handle:
                 handle.write(
-                    '#EXTM3U\\n'
-                    '#EXTINF:-1 group-title="Geo-Lock",Restricted Channel\\n'
-                    'https://example.test/restricted.m3u8\\n'
+                    '#EXTM3U\n'
+                    '#EXTINF:-1 group-title="Geo-Lock",Restricted Channel\n'
+                    'https://example.test/restricted.m3u8\n'
                 )
             old_values = (
                 check_m3u.INPUT_M3U, check_m3u.TRASH_M3U,
