@@ -1,0 +1,161 @@
+name: Manual IPTV Geo-Lock Check (Windows)
+
+on:
+  workflow_dispatch:
+    inputs:
+      playlist_ref:
+        description: "Branch or ref containing ich-iptv.m3u"
+        required: true
+        default: "improve/indonesia-source-stream-epg"
+        type: string
+      timeout_seconds:
+        description: "Per-request timeout"
+        required: true
+        default: "12"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manual-iptv-geo-check-windows
+  cancel-in-progress: false
+
+jobs:
+  geo-check:
+    # Temporary Indonesia-based self-hosted Windows runner.
+    # Deliberately separate from the daily Linux-hosted update workflow.
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 45
+    steps:
+      - name: Checkout selected playlist ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.playlist_ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run read-only geo-lock diagnostic
+        shell: pwsh
+        env:
+          IPTV_TIMEOUT: ${{ inputs.timeout_seconds }}
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          import os
+          import socket
+          import time
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          from datetime import datetime, timezone
+
+          playlist = "ich-iptv.m3u"
+          timeout = max(3, min(int(os.environ.get("IPTV_TIMEOUT", "12")), 60))
+          report = "geo-check-windows.csv"
+          user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36"
+
+          def parse(path):
+              entries, current = [], None
+              with open(path, encoding="utf-8-sig") as f:
+                  for raw in f:
+                      line = raw.strip()
+                      if line.startswith("#EXTINF:"):
+                          if current:
+                              entries.append(current)
+                          current = {"name": line.rsplit(",", 1)[-1].strip(), "meta": line, "url": None}
+                      elif current and line and not line.startswith("#") and current["url"] is None:
+                          current["url"] = line
+              if current:
+                  entries.append(current)
+              return [e for e in entries if e["url"]]
+
+          def probe(url):
+              headers = {"User-Agent": user_agent, "Accept": "*/*"}
+              parsed = urllib.parse.urlsplit(url)
+              headers["Referer"] = f"{parsed.scheme}://{parsed.netloc}/"
+              req = urllib.request.Request(url, headers=headers)
+              try:
+                  with urllib.request.urlopen(req, timeout=timeout) as response:
+                      body = response.read(4096)
+                      ctype = response.headers.get("Content-Type", "").lower()
+                      status = response.status
+                      sample = body[:2048].lower()
+                      if status in (401, 403, 451):
+                          verdict = "blocked_or_auth"
+                      elif status >= 500:
+                          verdict = "server_error"
+                      elif "html" in ctype or sample.lstrip().startswith((b"<html", b"<!doctype")):
+                          verdict = "html_interstitial"
+                      elif "json" in ctype or sample.lstrip().startswith((b"{", b"[")):
+                          verdict = "json_response"
+                      elif ctype.startswith(("video/", "audio/")) or body.startswith((b"ID3", b"fLaC", b"OggS", b"RIFF")) or (len(body) >= 8 and body[4:8] == b"ftyp") or (len(body) >= 376 and body[0] == 0x47 and body[188] == 0x47):
+                          verdict = "media_response"
+                      elif body.lstrip().startswith(b"#EXTM3U"):
+                          verdict = "hls_manifest"
+                      elif b"<MPD" in body[:2048]:
+                          verdict = "dash_manifest"
+                      else:
+                          verdict = "ambiguous_2xx"
+                      return status, ctype, verdict, ""
+              except urllib.error.HTTPError as e:
+                  body = e.read(2048)
+                  ctype = e.headers.get("Content-Type", "").lower()
+                  # HTTP 403/451 from an Indonesia-hosted runner is a geo/auth
+                  # signal, not proof of dead source. Keep distinction explicit.
+                  verdict = "blocked_or_auth" if e.code in (401, 403, 451) else ("not_found" if e.code in (404, 410) else "http_error")
+                  snippet = body[:180].decode("utf-8", "replace").replace("\\r", " ").replace("\\n", " ")
+                  return e.code, ctype, verdict, snippet
+              except (urllib.error.URLError, socket.timeout, TimeoutError, OSError) as e:
+                  return 0, "", "network_error", str(e)[:180]
+
+          entries = parse(playlist)
+          stamp = datetime.now(timezone.utc).isoformat()
+          rows = []
+          for i, item in enumerate(entries, 1):
+              code, ctype, verdict, note = probe(item["url"])
+              parsed = urllib.parse.urlsplit(item["url"])
+              safe_url = urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, parsed.path, "", ""))
+              rows.append({
+                  "checked_at_utc": stamp,
+                  "index": i,
+                  "channel": item["name"],
+                  "url_without_query": safe_url,
+                  "http_status": code,
+                  "content_type": ctype,
+                  "verdict": verdict,
+                  "detail": note,
+              })
+              print(f"[{i}/{len(entries)}] {item['name']}: HTTP {code} {verdict}")
+
+          with open(report, "w", newline="", encoding="utf-8-sig") as f:
+              writer = csv.DictWriter(f, fieldnames=list(rows[0]) if rows else [
+                  "checked_at_utc", "index", "channel", "url_without_query",
+                  "http_status", "content_type", "verdict", "detail"
+              ])
+              writer.writeheader()
+              writer.writerows(rows)
+
+          summary = {}
+          for row in rows:
+              summary[row["verdict"]] = summary.get(row["verdict"], 0) + 1
+          with open("geo-check-summary.json", "w", encoding="utf-8") as f:
+              json.dump({"checked_at_utc": stamp, "runner_os": "Windows self-hosted",
+                         "playlist_entries": len(entries), "summary": summary}, f, indent=2)
+          print("GEO_CHECK_SUMMARY=" + json.dumps(summary, sort_keys=True))
+          print("Read-only diagnostic complete; playlist, archive and state were not modified.")
+          PY
+
+      - name: Upload diagnostic report
+        uses: actions/upload-artifact@v4
+        with:
+          name: iptv-geo-check-windows-${{ github.run_id }}
+          path: |
+            geo-check-windows.csv
+            geo-check-summary.json
+          if-no-files-found: error
+          retention-days: 14
