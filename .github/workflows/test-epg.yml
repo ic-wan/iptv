@@ -3,6 +3,7 @@ name: IPTV Pipeline Unit Tests
 on:
   push:
     branches:
+      - main
       - improve/indonesia-source-stream-epg
   pull_request:
     branches:
