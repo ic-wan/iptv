@@ -308,7 +308,7 @@ def merge_youtube_entries(existing, generated, status):
     non_youtube = [entry for entry in existing if entry not in old_youtube]
     if not isinstance(status, dict):
         return existing, "status_missing"
-    required = ("ok", "failed", "expanded")
+    required = ("ok", "failed", "expanded", "truncated")
     if any(
         key not in status
         or isinstance(status[key], bool)
@@ -317,13 +317,14 @@ def merge_youtube_entries(existing, generated, status):
         for key in required
     ):
         return existing, "status_invalid"
-    ok, failed, expanded = (status[key] for key in required)
+    ok, failed, expanded, truncated = (status[key] for key in required)
     if ok <= 0:
         return existing, "no_success"
-    # The currently integrated legacy grabber caps playlist expansion at
-    # 30 items. Hitting that cap cannot prove the source playlist is complete,
-    # even when every extracted item succeeded. Preserve old entries instead.
-    if failed == 0 and expanded >= ok and expanded < 30:
+    if ok + failed > expanded:
+        return existing, "status_inconsistent"
+    # Only an actual playlist that reaches yt-dlp's expansion cap is
+    # incomplete. A large list of independent video URLs is still complete.
+    if failed == 0 and truncated == 0:
         result = non_youtube
         mode = "complete_replace"
     else:
