@@ -24,7 +24,8 @@ Sistem otomatisasi pembaruan playlist IPTV dan EPG Indonesia yang berjalan secar
    - Membuat laporan rekapitulasi terstruktur per kategori ke dalam file `List_program.txt`.
 
 5. **Generator EPG (`generate_epg.py`)**
-   - Menggabungkan sumber XMLTV dari `epg_source.txt` dan mencocokkan channel dengan playlist.
+   - Menjalankan `discover_epg_sources.py` untuk mencari repositori publik XMLTV Indonesia/Indo dan memeriksa bahwa file benar-benar berisi channel Indonesia serta programme.
+   - Menggabungkan sumber terkurasi `epg_source.txt` dengan hasil discovery `epg_discovered.txt`, lalu mencocokkan channel dengan playlist.
    - Mengutamakan `tvg-id`, lalu nama channel dengan pencocokan ketat untuk mengurangi salah pemetaan.
    - Hanya channel yang memiliki programme valid dan belum kedaluwarsa yang dimasukkan ke EPG; channel dengan jadwal kosong dikeluarkan.
    - Jika seluruh hasil sumber kosong atau tidak valid, file EPG terakhir yang valid dipertahankan.
@@ -43,7 +44,8 @@ Sistem otomatisasi pembaruan playlist IPTV dan EPG Indonesia yang berjalan secar
 - `m3u_source.txt` — Daftar sumber M3U eksternal terkurasi.
 - `m3u_discovered.txt` — Sumber M3U baru hasil pencarian repositori publik dan pemeriksaan isi playlist.
 - `youtube_source.txt` — Daftar tautan sumber playlist/live stream YouTube.
-- `epg_source.txt` — Daftar tautan atau sumber data EPG eksternal.
+- `epg_source.txt` — Daftar sumber XMLTV EPG eksternal terkurasi.
+- `epg_discovered.txt` — Sumber XMLTV hasil pencarian repositori publik yang memiliki jadwal Indonesia.
 - `stream_health_state.json` — Riwayat kegagalan keras stream agar link tidak langsung diarsipkan akibat satu kegagalan.
 - `tests/` — Pengujian otomatis untuk filter EPG, klasifikasi channel, pemeriksaan stream, dan blacklist.
 - 
