@@ -85,7 +85,7 @@ def request_bytes(url, headers, limit=MAX_PLAYLIST_BYTES):
 
 def is_error_payload(payload, content_type=""):
     """Detect common non-media success bodies without treating them as dead streams."""
-    sample = payload[:2048].lstrip(b"\\xef\\xbb\\xbf\\x00\\t\\r\\n ").lower()
+    sample = payload[:2048].lstrip(b"\xef\xbb\xbf\x00\t\r\n ").lower()
     mime = (content_type or "").split(";", 1)[0].strip().lower()
     if mime in ("text/html", "application/json", "text/json", "application/problem+json"):
         return True
@@ -105,7 +105,7 @@ def looks_like_media(payload, content_type=""):
         return True
 
     data = payload[:4096]
-    if data.startswith((b"ID3", b"fLaC", b"OggS", b"RIFF", b"\\x1a\\x45\\xdf\\xa3")):
+    if data.startswith((b"ID3", b"fLaC", b"OggS", b"RIFF", b"\x1a\x45\xdf\xa3")):
         return True
     if len(data) >= 8 and data[4:8] == b"ftyp":
         return True
