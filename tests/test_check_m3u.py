@@ -63,6 +63,45 @@ class StreamCheckerTests(unittest.TestCase):
     def test_explicit_video_mime_is_accepted(self):
         self.assertTrue(check_m3u.looks_like_media(b"\\x00\\x01media", "video/mp2t"))
 
+    def test_hls_segment_http_400_is_transient(self):
+        original = check_m3u.request_bytes
+        try:
+            check_m3u.request_bytes = lambda *args, **kwargs: (
+                400, "text/plain", b"Bad Request"
+            )
+            self.assertEqual(
+                check_m3u.fetch_segment("https://example.test/segment.ts", {}),
+                "transient",
+            )
+        finally:
+            check_m3u.request_bytes = original
+
+    def test_hls_segment_http_405_is_transient(self):
+        original = check_m3u.request_bytes
+        try:
+            check_m3u.request_bytes = lambda *args, **kwargs: (
+                405, "text/plain", b"Method Not Allowed"
+            )
+            self.assertEqual(
+                check_m3u.fetch_segment("https://example.test/segment.ts", {}),
+                "transient",
+            )
+        finally:
+            check_m3u.request_bytes = original
+
+    def test_hls_segment_http_404_is_hard_failure(self):
+        original = check_m3u.request_bytes
+        try:
+            check_m3u.request_bytes = lambda *args, **kwargs: (
+                404, "text/plain", b"Not Found"
+            )
+            self.assertEqual(
+                check_m3u.fetch_segment("https://example.test/segment.ts", {}),
+                "hard_failure",
+            )
+        finally:
+            check_m3u.request_bytes = original
+
     def test_json_hls_segment_with_http_200_is_transient(self):
         original = check_m3u.request_bytes
         try:
