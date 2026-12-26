@@ -91,6 +91,14 @@ def download_xmltv(url):
     return root
 
 
+
+def is_usable_programme(programme, now):
+    start = parse_xmltv_time(programme.get("start"))
+    stop = parse_xmltv_time(programme.get("stop"))
+    has_title = any((node.text or "").strip()
+                    for node in programme.findall("title"))
+    return bool(start and stop and stop > start and stop > now and has_title)
+
 def map_source_channels(source_channels, m3u_channels):
     """Exact tvg-id first; exact normalized name next; conservative unique fuzzy last."""
     m3u_by_id = defaultdict(list)
@@ -171,12 +179,7 @@ def generate_filtered_epg():
                 channel_id = (programme.get("channel") or "").strip()
                 if channel_id not in source_map:
                     continue
-                start = parse_xmltv_time(programme.get("start"))
-                stop = parse_xmltv_time(programme.get("stop"))
-                if not start or not stop or stop <= start or stop <= now:
-                    continue
-                if not any((node.text or "").strip()
-                           for node in programme.findall("title")):
+                if not is_usable_programme(programme, now):
                     continue
 
                 # Key makes duplicate schedules from overlapping sources collapse.
