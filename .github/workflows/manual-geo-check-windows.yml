@@ -34,7 +34,7 @@ jobs:
           ref: ${{ inputs.playlist_ref }}
 
       - name: Run read-only geo-lock diagnostic
-        shell: pwsh
+        shell: powershell
         env:
           IPTV_TIMEOUT: ${{ inputs.timeout_seconds }}
         run: |
