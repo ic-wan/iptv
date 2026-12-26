@@ -61,7 +61,7 @@ def parse_xmltv_time(value):
     """Return an aware datetime, or None for malformed XMLTV timestamps."""
     if not value:
         return None
-    match = re.match(r"^(\d{14})(?:\s*([+-]\d{4}))?", value.strip())
+    match = re.match(r"^(\d{14})(?:\s*([+-]\d{4}))?$", value.strip())
     if not match:
         return None
     try:
