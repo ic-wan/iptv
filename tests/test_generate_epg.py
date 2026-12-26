@@ -44,6 +44,17 @@ class EPGFilteringTests(unittest.TestCase):
         mapped = generate_epg.map_source_channels([source], playlist)
         self.assertIn("rcti.id", mapped)
 
+    def test_duplicate_playlist_variants_with_same_tvg_id_map_once(self):
+        source = ET.fromstring(
+            '<channel id="rcti.id"><display-name>RCTI HD</display-name></channel>'
+        )
+        playlist = [
+            {"id": "rcti.id", "name": "RCTI HD", "normalized": "rcti hd"},
+            {"id": "rcti.id", "name": "RCTI HD Alt", "normalized": "rcti hd alt"},
+        ]
+        mapped = generate_epg.map_source_channels([source], playlist)
+        self.assertIn("rcti.id", mapped)
+
     def test_ambiguous_fuzzy_name_is_not_mapped(self):
         source = ET.fromstring(
             '<channel id="news.source"><display-name>News HD</display-name></channel>'
