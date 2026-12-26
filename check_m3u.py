@@ -132,8 +132,8 @@ def fetch_segment(segment_url, headers):
         status, content_type, payload = request_bytes(segment_url, headers, 4096)
         if 200 <= status < 300 and looks_like_media(payload, content_type):
             return "active"
-        if 400 <= status < 500 and status not in (401, 403, 408, 429):
-            return "hard_failure"
+        if status >= 400:
+            return classify_http_error(status)
         return "transient"
     except urllib.error.HTTPError as exc:
         return classify_http_error(exc.code)
@@ -245,9 +245,11 @@ def validate_dash(url, headers, payload):
         candidates.append(base_url)
 
     if not candidates:
-        # Some live MPDs use dynamic templates/timelines that cannot safely be
-        # expanded without parsing timing and representation selection.
-        return "active"
+        # An MPD that cannot expose a concrete media resource has not been
+        # verified. Keep it out of both the active and dead classifications.
+        # Dynamic templates may require timeline/time/bandwidth expansion that
+        # this lightweight checker deliberately does not guess.
+        return "transient"
 
     try:
         status, content_type, segment = request_bytes(candidates[0], headers, 4096)
