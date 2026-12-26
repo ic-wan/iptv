@@ -41,6 +41,56 @@ class StreamCheckerTests(unittest.TestCase):
     def test_http_429_is_transient(self):
         self.assertEqual(check_m3u.classify_http_error(429), "transient")
 
+    def test_json_error_body_with_http_200_is_not_active(self):
+        self.assertTrue(check_m3u.is_error_payload(
+            b'{"error":"upstream unavailable"}', "application/octet-stream"
+        ))
+        self.assertFalse(check_m3u.looks_like_media(
+            b'{"error":"upstream unavailable"}', "application/octet-stream"
+        ))
+
+    def test_html_captive_portal_with_misleading_mime_is_not_active(self):
+        payload = b"<!doctype html><html><body>Login required</body></html>"
+        self.assertTrue(check_m3u.is_error_payload(payload, "application/octet-stream"))
+        self.assertFalse(check_m3u.looks_like_media(payload, "application/octet-stream"))
+
+    def test_transport_stream_signature_is_accepted(self):
+        payload = bytearray(376)
+        payload[0] = 0x47
+        payload[188] = 0x47
+        self.assertTrue(check_m3u.looks_like_media(bytes(payload), "application/octet-stream"))
+
+    def test_explicit_video_mime_is_accepted(self):
+        self.assertTrue(check_m3u.looks_like_media(b"\\x00\\x01media", "video/mp2t"))
+
+    def test_json_hls_segment_with_http_200_is_transient(self):
+        original = check_m3u.request_bytes
+        try:
+            check_m3u.request_bytes = lambda *args, **kwargs: (
+                200, "application/json", b'{"error":"not found"}'
+            )
+            self.assertEqual(
+                check_m3u.fetch_segment("https://example.test/segment.ts", {}),
+                "transient",
+            )
+        finally:
+            check_m3u.request_bytes = original
+
+    def test_generic_http_200_json_stream_is_transient(self):
+        original = check_m3u.request_bytes
+        try:
+            check_m3u.request_bytes = lambda *args, **kwargs: (
+                200, "application/json", b'{"status":"error"}'
+            )
+            self.assertEqual(
+                check_m3u.check_stream([
+                    '#EXTINF:-1,Channel', 'https://example.test/live.bin'
+                ]),
+                "transient",
+            )
+        finally:
+            check_m3u.request_bytes = original
+
     def test_hls_media_fetches_first_segment(self):
         original = check_m3u.fetch_segment
         try:
