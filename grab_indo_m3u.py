@@ -1,194 +1,265 @@
-import urllib.request
-import re
+#!/usr/bin/env python3
+"""Collect Indonesian IPTV entries while preserving playlist metadata and YouTube entries."""
+
 import os
-from urllib.parse import urlparse, urlunparse
+import re
+import urllib.request
+from urllib.parse import urlsplit, urlunsplit
 
-SOURCE_FILE = 'm3u_source.txt'
-KEYWORD_FILE = 'keyword.txt'
-BLACKLIST_FILE = 'blacklist_program.txt'
-OUTPUT_M3U = 'ich-iptv.m3u'
-
+SOURCE_FILE = "m3u_source.txt"
+KEYWORD_FILE = "keyword.txt"
+BLACKLIST_FILE = "blacklist_program.txt"
+OUTPUT_M3U = "ich-iptv.m3u"
 M3U_HEADER = '#EXTM3U url-tvg="https://raw.githubusercontent.com/ic-wan/iptv/main/epg-ich.xml.gz"'
 
-def load_keywords(keyword_path):
-    keywords = []
-    try:
-        with open(keyword_path, 'r', encoding='utf-8') as f:
-            for line in f:
-                kw = line.strip().lower()
-                if kw and not kw.startswith('#'):
-                    keywords.append(kw)
-    except FileNotFoundError:
-        keywords = ['indonesia', 'rcti', 'sctv', 'indosiar', 'trans7', 'transtv', 'trans tv', 'trans 7']
-    return keywords
+# Only major national broadcasters belong in [Lokal].
+NATIONAL_CHANNELS = {
+    "rcti", "sctv", "indosiar", "mnctv", "antv", "trans7", "trans 7",
+    "transtv", "trans tv", "metrotv", "metro tv", "tvone", "tv one",
+    "kompastv", "kompas tv", "nettv", "net", "rtv", "inews", "gtv",
+    "moji", "tvri nasional", "tvri", "cnbc indonesia", "cnn indonesia",
+    "beritasatu", "berita satu", "garuda tv", "mentari tv",
+    "nusantara tv", "magna channel", "magna tv", "daai tv", "tv mu",
+}
 
-def load_blacklist(blacklist_path):
-    blacklist = set()
-    if not os.path.exists(blacklist_path):
-        return blacklist
-    try:
-        with open(blacklist_path, 'r', encoding='utf-8') as f:
-            for line in f:
-                item = line.strip().lower()
-                if item and not item.startswith('#'):
-                    blacklist.add(item)
-    except Exception:
-        pass
-    return blacklist
+# Known local Indonesian station names that may not publish country metadata.
+KNOWN_INDONESIAN_NAMES = {
+    "bandung tv", "banyumas tv", "caruban tv", "duta tv", "efarina tv",
+    "indonesiana tv", "jowo", "madu tv", "mqtv", "pontv", "r tv",
+    "radar tasikmalaya tv", "salira tv", "stara tv", "stara tv bandung",
+    "stara tv cianjur", "stara tv malang", "tatv", "tv tabalong",
+    "tv9 nusantara", "tvri jawa barat", "tvri aceh", "tvri bali",
+    "tvri bangka belitung", "tvri bengkulu", "tvri gorontalo",
+    "tvri jakarta", "tvri jambi", "tvri jawa tengah", "tvri jawa timur",
+    "tvri kalimantan barat", "tvri kalimantan selatan",
+    "tvri kalimantan tengah", "tvri kalimantan timur", "tvri maluku",
+    "tvri papua", "tvri riau", "tvri sulawesi barat",
+    "tvri sulawesi selatan", "tvri sulawesi tengah",
+    "tvri sulawesi tenggara", "tvri sumatera barat",
+    "tvri sumatera selatan", "tvri yogyakarta", "jtv", "bali tv",
+    "dhipa tv", "surakarta tv", "jogja tv", "makassar tv", "riau tv",
+    "sumbar tv", "batam tv", "atjeh tv", "fajar tv", "sriwijaya tv",
+    "tv desa", "jak tv", "jaktv", "rodja.tv", "rodja tv",
+    "lingkar tv", "dhoho tv", "ficom channel", "sangaji tv",
+    "surau tv", "pk tv", "pktv", "kilisuci tv", "eman tv",
+    "bn channel", "nusantara tv", "jawa pos tv", "rajawali tv",
+    "rctv", "rctv indonesia", "st tv", "tvri world", "the indonesia channel",
+}
 
-def load_m3u_sources(source_path):
-    sources = []
-    try:
-        with open(source_path, 'r', encoding='utf-8') as f:
-            for line in f:
-                url = line.strip()
-                if url and not url.startswith('#'):
-                    sources.append(url)
-    except FileNotFoundError:
-        print(f"File sumber {source_path} tidak ditemukan!")
-    return sources
+USER_AGENT = "Mozilla/5.0 (compatible; ic-wan-iptv-grabber/1.0)"
 
-def download_m3u_from_url(url):
-    print(f"Mengunduh M3U sumber dari: {url}")
+
+def normalize_name(value):
+    value = (value or "").casefold()
+    value = re.sub(r"\([^)]*\)|\[[^]]*\]", " ", value)
+    value = re.sub(r"[^a-z0-9]+", " ", value)
+    return " ".join(value.split())
+
+
+def load_lines(path):
     try:
-        req = urllib.request.Request(
-            url,
-            headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
-        )
-        with urllib.request.urlopen(req, timeout=30) as response:
-            return response.read().decode('utf-8', errors='ignore')
-    except Exception as e:
-        print(f"Gagal mengunduh M3U dari sumber {url}: {e}")
+        with open(path, encoding="utf-8") as handle:
+            return [line.strip() for line in handle
+                    if line.strip() and not line.lstrip().startswith("#")]
+    except OSError:
+        return []
+
+
+def load_keywords(path):
+    ignored = {"id", "net.", 'group-title="id"', 'group-title="indonesia"',
+               'tvg-country="id"'}
+    return [normalize_name(item) for item in load_lines(path)
+            if item.casefold() not in ignored
+            and not item.casefold().startswith(("group-title=", "tvg-country="))]
+
+
+def load_blacklist(path):
+    return {item.casefold() for item in load_lines(path)}
+
+
+def load_sources(path):
+    return load_lines(path)
+
+
+def download_m3u(url):
+    print(f"[SOURCE] {url}")
+    try:
+        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(request, timeout=35) as response:
+            data = response.read(30 * 1024 * 1024)
+        text = data.decode("utf-8-sig", errors="replace")
+        if "#EXTM3U" not in text[:4096]:
+            print(f"[SKIP] Bukan playlist M3U: {url}")
+            return None
+        return text
+    except Exception as exc:
+        print(f"[WARN] Sumber gagal diunduh: {url}: {exc}")
         return None
 
-def normalize_url(url):
-    """Membersihkan parameter query/token di ujung URL agar duplikat dengan token berbeda terdeteksi sama."""
-    try:
-        parsed = urlparse(url.strip())
-        clean_parsed = parsed._replace(query="", fragment="")
-        return urlunparse(clean_parsed).lower()
-    except Exception:
-        return url.strip().lower()
 
-def is_indonesian_channel(extinf_line, keywords):
-    line_lower = extinf_line.lower()
-    for keyword in keywords:
-        if keyword in line_lower:
-            return True
+def canonical_url(url):
+    """Normalize host/scheme for dedupe but retain query tokens used for playback."""
+    try:
+        parsed = urlsplit(url.strip())
+        return urlunsplit((parsed.scheme.casefold(), parsed.netloc.casefold(),
+                           parsed.path, parsed.query, ""))
+    except Exception:
+        return url.strip()
+
+
+def parse_entries(text):
+    entries = []
+    current = None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith("#EXTINF:"):
+            if current:
+                entries.append(current)
+            current = [line]
+        elif current is not None:
+            current.append(line)
+    if current:
+        entries.append(current)
+    return entries
+
+
+def get_url(entry):
+    return next((line for line in entry[1:]
+                 if line and not line.startswith("#")), None)
+
+
+def attributes(extinf):
+    return dict(re.findall(r'([\w-]+)="([^"]*)"', extinf))
+
+
+def channel_name(extinf):
+    attrs = attributes(extinf)
+    if attrs.get("tvg-name", "").strip():
+        return attrs["tvg-name"].strip()
+    return extinf.rsplit(",", 1)[-1].strip() if "," in extinf else ""
+
+
+def keyword_match(name, keywords):
+    normalized = normalize_name(name)
+    if not normalized:
+        return False
+    padded = f" {normalized} "
+    return any(f" {keyword} " in padded for keyword in keywords if keyword)
+
+
+def has_indonesia_marker(extinf, name, keywords):
+    attrs = attributes(extinf)
+    country = attrs.get("tvg-country", "").strip().casefold()
+    tvg_id = attrs.get("tvg-id", "").strip().casefold()
+    group = attrs.get("group-title", "").strip().casefold()
+    if country in {"id", "ind", "indonesia"}:
+        return True
+    # XMLTV IDs conventionally end in .id, optionally followed by @quality/region.
+    if re.search(r"(?:^|[.@])id(?:@[^.]*)?$", tvg_id):
+        return True
+    if group in {"indonesia", "id", "lokal", "lokal (auto)"}:
+        return True
+    normalized = normalize_name(name)
+    if normalized in KNOWN_INDONESIAN_NAMES:
+        return True
+    if keyword_match(name, keywords):
+        return True
     return False
 
-def standardize_group_title(extinf_line):
-    """Menyeragamkan grup menjadi Lokal (auto) secara bersih tanpa sisa atau imbuhan keliru."""
-    if 'group-title=' in extinf_line:
-        updated_line = re.sub(r'group-title="[^"]*?"', 'group-title="Lokal (auto)"', extinf_line, flags=re.IGNORECASE)
-        return updated_line
+
+def classify_group(name):
+    normalized = normalize_name(name)
+    if normalized in NATIONAL_CHANNELS:
+        return "Lokal"
+    return "Lokal (auto)"
+
+
+def set_group(extinf, group):
+    if re.search(r'group-title="[^"]*"', extinf, re.I):
+        return re.sub(r'group-title="[^"]*"', f'group-title="{group}"',
+                      extinf, count=1, flags=re.I)
+    # Add the attribute immediately after the EXTINF duration.
+    return re.sub(r"^(#EXTINF:-?\d+(?:\.\d+)?)",
+                  rf'\1 group-title="{group}"', extinf, count=1)
+
+
+def set_existing_local_group(entry, keywords):
+    if not entry:
+        return entry
+    name = channel_name(entry[0])
+    attrs = attributes(entry[0])
+    group = attrs.get("group-title", "")
+    if group.casefold() not in {"lokal", "lokal (auto)"}:
+        return entry
+    if has_indonesia_marker(entry[0], name, keywords):
+        entry[0] = set_group(entry[0], classify_group(name))
     else:
-        if '#EXTINF:-1' in extinf_line:
-            return extinf_line.replace('#EXTINF:-1', '#EXTINF:-1 group-title="Lokal (auto)"', 1)
-        elif '#EXTINF:' in extinf_line:
-            return extinf_line.replace('#EXTINF:', '#EXTINF:-1 group-title="Lokal (auto)"', 1)
-    return extinf_line
+        # Retain the channel but stop falsely labelling international channels as local.
+        entry[0] = set_group(entry[0], "Uncategorized")
+    return entry
 
-def extract_channel_name(extinf_line):
-    """Mengekstrak nama channel dari baris EXTINF."""
-    if ',' in extinf_line:
-        return extinf_line.split(',')[-1].strip().lower()
-    return ""
-
-def parse_existing_m3u(file_path):
-    """Membaca file M3U lama dan mencatat URL bersihnya."""
-    channels = []
-    seen_normalized_urls = set()
-    
-    if not os.path.exists(file_path):
-        return channels, seen_normalized_urls
-
-    try:
-        with open(file_path, 'r', encoding='utf-8') as f:
-            lines = f.readlines()
-        
-        current_inf = None
-        for line in lines:
-            line_str = line.strip()
-            if line_str.startswith('#EXTINF:'):
-                current_inf = line_str
-            elif line_str and not line_str.startswith('#') and current_inf:
-                norm_url = normalize_url(line_str)
-                if norm_url not in seen_normalized_urls:
-                    seen_normalized_urls.add(norm_url)
-                    channels.append({'inf': current_inf, 'url': line_str})
-                current_inf = None
-    except Exception as e:
-        print(f"Gagal membaca file M3U lama: {e}")
-        
-    return channels, seen_normalized_urls
 
 def grab_and_merge_indo_channels():
     keywords = load_keywords(KEYWORD_FILE)
     blacklist = load_blacklist(BLACKLIST_FILE)
-    print(f"Berhasil memuat {len(keywords)} kata kunci dan {len(blacklist)} aturan blacklist.")
+    sources = load_sources(SOURCE_FILE)
+    if not sources:
+        raise RuntimeError("Tidak ada sumber M3U yang terkonfigurasi.")
 
-    existing_channels, seen_normalized_urls = parse_existing_m3u(OUTPUT_M3U)
-    print(f"Memuat {len(existing_channels)} channel unik dari file lama.")
+    header, existing = [], []
+    if os.path.exists(OUTPUT_M3U):
+        with open(OUTPUT_M3U, encoding="utf-8-sig") as handle:
+            old_lines = [line.rstrip("\r\n") for line in handle]
+        header = [line for line in old_lines if line and not line.startswith("#EXTINF:")]
+        existing = parse_entries("\n".join(old_lines))
+    if not header:
+        header = [M3U_HEADER]
+    else:
+        header[0] = M3U_HEADER
 
-    m3u_sources = load_m3u_sources(SOURCE_FILE)
-    if not m3u_sources:
-        print("Tidak ada sumber M3U.")
-        return
+    # Reclassify only existing local groups; all other groups, including YouTube,
+    # retain their original metadata and stream URLs.
+    existing = [set_existing_local_group(entry, keywords) for entry in existing]
+    seen = {canonical_url(url) for entry in existing if (url := get_url(entry))}
+    added = rejected = blacklisted = duplicates = 0
 
-    new_added_count = 0
-    duplicate_auto_skipped = 0
-    blacklisted_skipped = 0
-
-    for url in m3u_sources:
-        raw_content = download_m3u_from_url(url)
-        if not raw_content:
+    for source in sources:
+        raw = download_m3u(source)
+        if not raw:
             continue
+        for entry in parse_entries(raw):
+            url = get_url(entry)
+            if not url:
+                continue
+            name = channel_name(entry[0])
+            if not has_indonesia_marker(entry[0], name, keywords):
+                rejected += 1
+                continue
+            if any(rule in name.casefold() for rule in blacklist):
+                blacklisted += 1
+                continue
+            entry[0] = set_group(entry[0], classify_group(name))
+            key = canonical_url(url)
+            if key in seen:
+                duplicates += 1
+                continue
+            seen.add(key)
+            existing.append(entry)
+            added += 1
 
-        lines = raw_content.splitlines()
-        current_inf = None
-        
-        for line in lines:
-            line_str = line.strip()
-            if line_str.startswith('#EXTINF:'):
-                current_inf = line_str
-            elif line_str and not line_str.startswith('#') and current_inf:
-                # Cek apakah channel memenuhi kriteria kata kunci Indonesia
-                if is_indonesian_channel(current_inf, keywords) or is_indonesian_channel(line_str, keywords):
-                    
-                    # Cek Blacklist berdasarkan nama channel
-                    ch_name = extract_channel_name(current_inf)
-                    is_blacklisted = any(bl in ch_name for bl in blacklist)
-                    
-                    if is_blacklisted:
-                        blacklisted_skipped += 1
-                        current_inf = None
-                        continue
+    with open(OUTPUT_M3U, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(header) + "\n")
+        for entry in existing:
+            handle.write("\n".join(entry) + "\n")
 
-                    norm_url = normalize_url(line_str)
-                    formatted_inf = standardize_group_title(current_inf)
-                    
-                    # Jika URL belum ada, masukkan ke playlist. Jika sudah ada, prioritas bersihkan yang auto.
-                    if norm_url not in seen_normalized_urls:
-                        seen_normalized_urls.add(norm_url)
-                        existing_channels.append({'inf': formatted_inf, 'url': line_str})
-                        new_added_count += 1
-                    else:
-                        duplicate_auto_skipped += 1
-                        
-                current_inf = None
+    print("\n=== RINGKASAN GRABBER ===")
+    print(f"Sumber diperiksa        : {len(sources)}")
+    print(f"Channel baru ditambah   : {added}")
+    print(f"Kandidat bukan Indonesia : {rejected}")
+    print(f"Blacklist               : {blacklisted}")
+    print(f"Duplikat                : {duplicates}")
+    print(f"Total channel            : {len(existing)}")
 
-    # Tulis ulang file M3U utama secara rapi dan bersih
-    with open(OUTPUT_M3U, 'w', encoding='utf-8') as f:
-        f.write(f"{M3U_HEADER}\n")
-        for ch in existing_channels:
-            f.write(f"{ch['inf']}\n{ch['url']}\n")
 
-    print(f"\nSelesai! Rangkuman proses grabber:")
-    print(f" - Channel baru ditambahkan : {new_added_count}")
-    print(f" - Duplikat auto dibersihkan: {duplicate_auto_skipped}")
-    print(f" - Dibuang karena blacklist : {blacklisted_skipped}")
-    print(f" - Total keseluruhan di file: {len(existing_channels)} channel.")
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     grab_and_merge_indo_channels()
