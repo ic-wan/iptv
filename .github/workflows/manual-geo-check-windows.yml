@@ -9,7 +9,7 @@ on:
         default: "improve/indonesia-source-stream-epg"
         type: string
       timeout_seconds:
-        description: "Per-request timeout; 5 seconds keeps the 223-entry probe within the job budget"
+        description: "Per-request timeout in seconds; probe reads at most 4 KB per response"
         required: true
         default: "5"
         type: string
@@ -62,14 +62,34 @@ jobs:
             try {
               $uri = [Uri]$entry.url
               $safeUrl = "$($uri.Scheme)://$($uri.Authority)$($uri.AbsolutePath)"
-              $response = Invoke-WebRequest -Uri $entry.url -Method Get -TimeoutSec $timeout -MaximumRedirection 5 -UseBasicParsing -Headers @{
-                "User-Agent" = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36"
-                "Accept" = "*/*"
-                "Referer" = "$($uri.Scheme)://$($uri.Authority)/"
+              $handler = [System.Net.Http.HttpClientHandler]::new()
+              $handler.AllowAutoRedirect = $true
+              $client = [System.Net.Http.HttpClient]::new($handler)
+              $client.Timeout = [System.Threading.Timeout]::InfiniteTimeSpan
+              $cts = [System.Threading.CancellationTokenSource]::new([TimeSpan]::FromSeconds($timeout))
+              try {
+                $request = [System.Net.Http.HttpRequestMessage]::new([System.Net.Http.HttpMethod]::Get, $entry.url)
+                $request.Headers.Range = [System.Net.Http.Headers.RangeHeaderValue]::new(0, 4095)
+                [void]$request.Headers.TryAddWithoutValidation("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36")
+                [void]$request.Headers.TryAddWithoutValidation("Accept", "*/*")
+                $request.Headers.Referrer = [Uri]"$($uri.Scheme)://$($uri.Authority)/"
+                $response = $client.SendAsync($request, [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead, $cts.Token).GetAwaiter().GetResult()
+                $status = [int]$response.StatusCode
+                $ctype = [string]$response.Content.Headers.ContentType
+                $sample = ""
+                if ($response.IsSuccessStatusCode) {
+                  $stream = $response.Content.ReadAsStreamAsync().GetAwaiter().GetResult()
+                  $buffer = New-Object byte[] 4096
+                  $read = $stream.ReadAsync($buffer, 0, $buffer.Length, $cts.Token).GetAwaiter().GetResult()
+                  if ($read -gt 0) { $sample = [System.Text.Encoding]::UTF8.GetString($buffer, 0, $read) }
+                  $stream.Dispose()
+                }
+              } finally {
+                if ($null -ne $response) { $response.Dispose() }
+                $cts.Dispose()
+                $client.Dispose()
+                $handler.Dispose()
               }
-              $status = [int]$response.StatusCode
-              $ctype = [string]$response.Headers["Content-Type"]
-              $sample = [string]$response.Content
               if ($ctype -match "text/html" -or $sample -match "^\s*<!doctype\s+html|^\s*<html") { $verdict = "html_interstitial" }
               elseif ($ctype -match "json" -or $sample -match "^\s*[\{\[]") { $verdict = "json_response" }
               elseif ($ctype -match "mpegurl" -or $sample -match "^\s*#EXTM3U") { $verdict = "hls_manifest" }
