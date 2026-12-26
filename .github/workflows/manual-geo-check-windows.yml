@@ -6,7 +6,7 @@ on:
       playlist_ref:
         description: "Branch or ref containing ich-iptv.m3u"
         required: true
-        default: "improve/indonesia-source-stream-epg"
+        default: "main"
         type: string
       timeout_seconds:
         description: "Per-request timeout in seconds; probe reads at most 4 KB per response"
