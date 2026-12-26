@@ -296,11 +296,16 @@ def grab_and_merge_indo_channels():
     # Reclassify local/foreign legacy entries but leave dedicated YouTube groups
     # untouched until they are refreshed from the grabber output.
     existing = [set_existing_local_group(entry, keywords) for entry in existing]
-    # Replace stale generated YouTube entries with the current output.
-    existing = [entry for entry in existing
-                if attributes(entry[0]).get("group-title", "").casefold()
-                not in {"youtube", "youtube music"}]
-    existing.extend(load_youtube_entries())
+    # Remove stale YouTube entries only when a fresh grabber output exists.
+    # When YouTube extraction fails entirely, preserve the previous known-good
+    # Youtube entries rather than wiping them.
+    generated_youtube = load_youtube_entries()
+    if generated_youtube:
+        existing = [entry for entry in existing
+                    if attributes(entry[0]).get("group-title", "").casefold()
+                    not in {"youtube", "youtube music"}]
+        existing.extend(generated_youtube)
+
     seen = {canonical_url(url) for entry in existing if (url := get_url(entry))}
     added = rejected = blacklisted = duplicates = 0
 
