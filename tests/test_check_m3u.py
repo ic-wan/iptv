@@ -131,6 +131,46 @@ class StreamCheckerTests(unittest.TestCase):
         finally:
             check_m3u.request_bytes = original
 
+    def test_dash_unresolved_dynamic_template_is_transient(self):
+        original = check_m3u.request_bytes
+        try:
+            def fake_request(url, headers, limit=check_m3u.MAX_PLAYLIST_BYTES):
+                return 200, "application/dash+xml", (
+                    b'<MPD type="dynamic"><Period><AdaptationSet>'
+                    b'<SegmentTemplate media="chunk-$Time$.m4s" initialization="init.mp4"/>'
+                    b'<Representation id="video-main" bandwidth="1200000"/>'
+                    b'</AdaptationSet></Period></MPD>'
+                )
+            check_m3u.request_bytes = fake_request
+            self.assertEqual(
+                check_m3u.check_stream([
+                    '#EXTINF:-1,Dynamic DASH',
+                    'https://example.test/live.mpd',
+                ]),
+                "transient",
+            )
+        finally:
+            check_m3u.request_bytes = original
+
+    def test_dash_without_probeable_media_resource_is_transient(self):
+        original = check_m3u.request_bytes
+        try:
+            check_m3u.request_bytes = lambda *args, **kwargs: (
+                200, "application/dash+xml",
+                b'<MPD type="dynamic"><Period><AdaptationSet>'
+                b'<Representation id="video-main"/>'
+                b'</AdaptationSet></Period></MPD>'
+            )
+            self.assertEqual(
+                check_m3u.check_stream([
+                    '#EXTINF:-1,Unprobeable DASH',
+                    'https://example.test/live.mpd',
+                ]),
+                "transient",
+            )
+        finally:
+            check_m3u.request_bytes = original
+
     def test_dash_json_segment_response_is_transient(self):
         original = check_m3u.request_bytes
         try:
