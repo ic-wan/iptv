@@ -171,7 +171,7 @@ def classify_group(name):
     normalized = normalize_name(name)
     # Remove common quality labels only; do not collapse distinct channel names
     # such as TVRI World into the generic TVRI national channel.
-    base = re.sub(r"\\b(?:hd|sd|uhd|fhd|4k|2160p|1080p|720p|576p|480p|360p)\\b.*$", "", normalized).strip()
+    base = re.sub(r"\b(?:hd|sd|uhd|fhd|4k|2160p|1080p|720p|576p|480p|360p)\b.*$", "", normalized).strip()
     if normalized in NATIONAL_CHANNELS or base in NATIONAL_CHANNELS:
         return "Lokal"
     return "Lokal (auto)"
