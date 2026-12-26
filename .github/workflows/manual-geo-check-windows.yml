@@ -24,7 +24,7 @@ concurrency:
 jobs:
   geo-check-windows:
     runs-on: [self-hosted, Windows, X64]
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Checkout selected playlist ref
         uses: actions/checkout@v4
