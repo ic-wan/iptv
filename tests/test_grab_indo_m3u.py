@@ -46,6 +46,38 @@ class IndonesianGrabberTests(unittest.TestCase):
         updated = grab_indo_m3u.set_existing_local_group(entry, [])
         self.assertIn('group-title="Uncategorized"', updated[0])
 
+    def test_nhk_world_moves_to_international_not_lokal(self):
+        entry = [
+            '#EXTINF:-1 tvg-id="nhkworld.id" group-title="Lokal",NHK World Japan',
+            "https://example.test/nhk.m3u8",
+        ]
+        updated = grab_indo_m3u.set_existing_local_group(entry, [])
+        self.assertIn('group-title="International"', updated[0])
+
+    def test_foreign_kids_channel_moves_to_kids_group(self):
+        entry = [
+            '#EXTINF:-1 tvg-id="MoonbugKids.uk@SD" group-title="Lokal (auto)",Moonbug Kids',
+            "https://example.test/kids.m3u8",
+        ]
+        updated = grab_indo_m3u.set_existing_local_group(entry, [])
+        self.assertIn('group-title="Kids"', updated[0])
+
+    def test_foreign_news_channel_moves_to_news_group(self):
+        entry = [
+            '#EXTINF:-1 tvg-id="France24.fr" group-title="Lokal (auto)",France 24',
+            "https://example.test/news.m3u8",
+        ]
+        updated = grab_indo_m3u.set_existing_local_group(entry, [])
+        self.assertIn('group-title="News"', updated[0])
+
+    def test_foreign_unknown_channel_uses_international_fallback(self):
+        entry = [
+            '#EXTINF:-1 tvg-id="PeerTV.it" group-title="Lokal (auto)",Peer TV Sudtirol',
+            "https://example.test/peer.m3u8",
+        ]
+        updated = grab_indo_m3u.set_existing_local_group(entry, [])
+        self.assertIn('group-title="International"', updated[0])
+
     def test_existing_youtube_group_is_preserved(self):
         entry = [
             '#EXTINF:-1 group-title="Youtube Music" tvg-name="YouTube Stream",YouTube Stream',
