@@ -10,6 +10,7 @@ SOURCE_FILE = "m3u_source.txt"
 KEYWORD_FILE = "keyword.txt"
 BLACKLIST_FILE = "blacklist_program.txt"
 OUTPUT_M3U = "ich-iptv.m3u"
+GEO_LOCK_FILE = "geo_lock.txt"
 M3U_HEADER = '#EXTM3U url-tvg="https://raw.githubusercontent.com/ic-wan/iptv/main/epg-ich.xml.gz"'
 
 # Only major national broadcasters belong in [Lokal].
@@ -235,6 +236,21 @@ def set_group(extinf, group):
                   rf'\1 group-title="{group}"', extinf, count=1)
 
 
+def load_geo_lock_entries(path=GEO_LOCK_FILE):
+    """Load exact channel names or tvg-id values verified from an Indonesian probe."""
+    return {item.casefold() for item in load_lines(path)}
+
+
+def is_geo_locked(extinf, name, verified_entries=None):
+    # Preserve legacy explicit geo-block annotations as a known classification.
+    if re.search(r"\\[geo[- ]?blocked\\]", extinf, re.I):
+        return True
+    attrs = attributes(extinf)
+    values = {normalize_name(name), (attrs.get("tvg-id") or "").strip().casefold()}
+    configured = verified_entries or set()
+    return bool(values & configured)
+
+
 def classify_foreign_group(name):
     normalized = normalize_name(name)
     for group, markers in FOREIGN_GROUP_RULES:
@@ -243,10 +259,13 @@ def classify_foreign_group(name):
     return "International"
 
 
-def set_existing_local_group(entry, keywords):
+def set_existing_local_group(entry, keywords, geo_lock_entries=None):
     if not entry:
         return entry
     name = channel_name(entry[0])
+    if is_geo_locked(entry[0], name, geo_lock_entries):
+        entry[0] = set_group(entry[0], "Geo-Lock")
+        return entry
     attrs = attributes(entry[0])
     group = attrs.get("group-title", "")
     if group.casefold() not in {"lokal", "lokal (auto)"}:
@@ -276,6 +295,7 @@ def load_youtube_entries(path="youtube.m3u8"):
 def grab_and_merge_indo_channels():
     keywords = load_keywords(KEYWORD_FILE)
     blacklist = load_blacklist(BLACKLIST_FILE)
+    geo_lock_entries = load_geo_lock_entries()
     sources = load_sources(SOURCE_FILE)
     if not sources:
         raise RuntimeError("Tidak ada sumber M3U yang terkonfigurasi.")
@@ -295,7 +315,7 @@ def grab_and_merge_indo_channels():
 
     # Reclassify local/foreign legacy entries but leave dedicated YouTube groups
     # untouched until they are refreshed from the grabber output.
-    existing = [set_existing_local_group(entry, keywords) for entry in existing]
+    existing = [set_existing_local_group(entry, keywords, geo_lock_entries) for entry in existing]
     # Remove stale YouTube entries only when a fresh grabber output exists.
     # When YouTube extraction fails entirely, preserve the previous known-good
     # Youtube entries rather than wiping them.
@@ -324,7 +344,7 @@ def grab_and_merge_indo_channels():
             if any(rule in name.casefold() for rule in blacklist):
                 blacklisted += 1
                 continue
-            entry[0] = set_group(entry[0], classify_group(name))
+            entry[0] = set_group(entry[0], "Geo-Lock" if is_geo_locked(entry[0], name, geo_lock_entries) else classify_group(name))
             key = canonical_url(url)
             if key in seen:
                 duplicates += 1
