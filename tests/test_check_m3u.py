@@ -193,6 +193,63 @@ class StreamCheckerTests(unittest.TestCase):
             "transient",
         )
 
+    def test_main_playlist_deduplicates_exact_stream_urls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            main_path = os.path.join(directory, "main.m3u")
+            trash_path = os.path.join(directory, "trash.m3u")
+            state_path = os.path.join(directory, "state.json")
+            with open(main_path, "w", encoding="utf-8") as handle:
+                handle.write(
+                    "#EXTM3U\\n"
+                    '#EXTINF:-1,Channel A\\nhttps://example.test/live.m3u8?token=x\\n'
+                    '#EXTINF:-1,Duplicate A\\nhttps://example.test/live.m3u8?token=x\\n'
+                )
+            with open(trash_path, "w", encoding="utf-8") as handle:
+                handle.write("#EXTM3U\\n")
+            old_values = (check_m3u.INPUT_M3U, check_m3u.TRASH_M3U, check_m3u.STATE_FILE,
+                          check_m3u.check_stream)
+            try:
+                check_m3u.INPUT_M3U = main_path
+                check_m3u.TRASH_M3U = trash_path
+                check_m3u.STATE_FILE = state_path
+                calls = []
+                check_m3u.check_stream = lambda entry: calls.append(entry) or "active"
+                check_m3u.check_and_clean_playlists()
+                self.assertEqual(len(calls), 1)
+                _, entries = check_m3u.parse_entries(main_path)
+                self.assertEqual(len(entries), 1)
+            finally:
+                (check_m3u.INPUT_M3U, check_m3u.TRASH_M3U, check_m3u.STATE_FILE,
+                 check_m3u.check_stream) = old_values
+
+    def test_archived_url_already_in_main_is_not_revived_twice(self):
+        with tempfile.TemporaryDirectory() as directory:
+            main_path = os.path.join(directory, "main.m3u")
+            trash_path = os.path.join(directory, "trash.m3u")
+            state_path = os.path.join(directory, "state.json")
+            url = "https://example.test/live.m3u8?token=x"
+            with open(main_path, "w", encoding="utf-8") as handle:
+                handle.write(f"#EXTM3U\\n#EXTINF:-1,Main\\n{url}\\n")
+            with open(trash_path, "w", encoding="utf-8") as handle:
+                handle.write(f"#EXTM3U\\n#EXTINF:-1,Archived\\n{url}\\n")
+            old_values = (check_m3u.INPUT_M3U, check_m3u.TRASH_M3U, check_m3u.STATE_FILE,
+                          check_m3u.check_stream)
+            try:
+                check_m3u.INPUT_M3U = main_path
+                check_m3u.TRASH_M3U = trash_path
+                check_m3u.STATE_FILE = state_path
+                calls = []
+                check_m3u.check_stream = lambda entry: calls.append(entry) or "active"
+                check_m3u.check_and_clean_playlists()
+                self.assertEqual(len(calls), 1)
+                _, main_entries = check_m3u.parse_entries(main_path)
+                _, trash_entries = check_m3u.parse_entries(trash_path)
+                self.assertEqual(len(main_entries), 1)
+                self.assertEqual(len(trash_entries), 0)
+            finally:
+                (check_m3u.INPUT_M3U, check_m3u.TRASH_M3U, check_m3u.STATE_FILE,
+                 check_m3u.check_stream) = old_values
+
 
 if __name__ == "__main__":
     unittest.main()
