@@ -51,10 +51,15 @@ jobs:
       - name: 6. Run unit tests
         run: python -m unittest discover -s tests -v
 
-      - name: 7. Run EPG Generator (active schedules only)
+      - name: 7. Discover Indonesian EPG sources
+        run: python discover_epg_sources.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 8. Run EPG Generator (active schedules only)
         run: python generate_epg.py
 
-      - name: 8. Validate generated playlist and EPG
+      - name: 9. Validate generated playlist and EPG
         run: |
           python - <<'PY'
           import gzip
@@ -79,7 +84,7 @@ jobs:
           print(f"Validasi OK: {len(channels)} channel EPG, {len(programmes)} programme.")
           PY
 
-      - name: 9. Update README with Program List
+      - name: 10. Update README with Program List
         run: |
           python - <<'PY'
           with open("List_program.txt", "r", encoding="utf-8") as f:
@@ -110,4 +115,4 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "Auto-update: IPTV playlist and active EPG schedules"
-          file_pattern: ich-iptv.m3u hapus.m3u epg-ich.xml.gz stream_health_state.json m3u_discovered.txt List_program.txt README.md
+          file_pattern: ich-iptv.m3u hapus.m3u epg-ich.xml.gz stream_health_state.json m3u_discovered.txt epg_discovered.txt List_program.txt README.md
