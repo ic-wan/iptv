@@ -101,13 +101,17 @@ def is_usable_programme(programme, now):
 
 def map_source_channels(source_channels, m3u_channels):
     """Exact tvg-id first; exact normalized name next; conservative unique fuzzy last."""
-    m3u_by_id = defaultdict(list)
-    m3u_by_name = defaultdict(list)
+    def candidate_key(candidate):
+        return candidate["id"].casefold() if candidate["id"] else candidate["normalized"]
+
+    m3u_by_id = defaultdict(dict)
+    m3u_by_name = defaultdict(dict)
     for item in m3u_channels:
+        key = candidate_key(item)
         if item["id"]:
-            m3u_by_id[item["id"].casefold()].append(item)
+            m3u_by_id[item["id"].casefold()][key] = item
         if item["normalized"]:
-            m3u_by_name[item["normalized"]].append(item)
+            m3u_by_name[item["normalized"]][key] = item
 
     mapping = {}
     used_m3u_ids = set()
@@ -122,34 +126,36 @@ def map_source_channels(source_channels, m3u_channels):
         ]
         target = None
 
-        exact_id = m3u_by_id.get(source_id.casefold(), []) if source_id else []
+        # Multiple stream variants often intentionally share one tvg-id.
+        exact_id = m3u_by_id.get(source_id.casefold(), {})
         if len(exact_id) == 1:
-            target = exact_id[0]
+            target = next(iter(exact_id.values()))
+
         if target is None:
-            exact_names = {
-                id(candidate): candidate
-                for name in source_names
-                for candidate in m3u_by_name.get(name, [])
-            }
+            exact_names = {}
+            for name in source_names:
+                exact_names.update(m3u_by_name.get(name, {}))
             if len(exact_names) == 1:
                 target = next(iter(exact_names.values()))
+
         if target is None and source_names:
             candidates = {}
             for candidate in m3u_channels:
-                if not candidate["normalized"]:
+                key = candidate_key(candidate)
+                if not key or not candidate["normalized"]:
                     continue
                 score = max(SequenceMatcher(None, name, candidate["normalized"]).ratio()
                             for name in source_names)
                 if score >= 0.96:
-                    candidates[id(candidate)] = (score, candidate)
+                    previous = candidates.get(key)
+                    if previous is None or score > previous[0]:
+                        candidates[key] = (score, candidate)
             ranked = sorted(candidates.values(), key=lambda item: item[0], reverse=True)
             if ranked and (len(ranked) == 1 or ranked[0][0] - ranked[1][0] >= 0.04):
                 target = ranked[0][1]
 
         if target:
-            # One XMLTV source channel may be mapped only once; one playlist channel
-            # may not be ambiguously claimed by multiple XMLTV IDs.
-            target_key = target["id"].casefold() if target["id"] else target["normalized"]
+            target_key = candidate_key(target)
             if target_key and target_key not in used_m3u_ids:
                 mapping[source_id] = source
                 used_m3u_ids.add(target_key)
