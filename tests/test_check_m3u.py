@@ -91,6 +91,47 @@ class StreamCheckerTests(unittest.TestCase):
         finally:
             check_m3u.request_bytes = original
 
+    def test_dash_segment_list_probes_media_segment(self):
+        original = check_m3u.request_bytes
+        requested = []
+        try:
+            def fake_request(url, headers, limit=check_m3u.MAX_PLAYLIST_BYTES):
+                requested.append(url)
+                if url.endswith(".mpd"):
+                    return 200, "application/dash+xml", (
+                        b'<MPD><Period><AdaptationSet><Representation>'
+                        b'<SegmentList><SegmentURL media="chunk.m4s"/></SegmentList>'
+                        b'</Representation></AdaptationSet></Period></MPD>'
+                    )
+                return 200, "video/mp4", b"\\x00\\x00\\x00\\x18ftypisom"
+            check_m3u.request_bytes = fake_request
+            entry = ['#EXTINF:-1,Channel', 'https://example.test/live.mpd']
+            self.assertEqual(check_m3u.check_stream(entry), "active")
+            self.assertEqual(requested[-1], "https://example.test/chunk.m4s")
+        finally:
+            check_m3u.request_bytes = original
+
+    def test_dash_json_segment_response_is_transient(self):
+        original = check_m3u.request_bytes
+        try:
+            def fake_request(url, headers, limit=check_m3u.MAX_PLAYLIST_BYTES):
+                if url.endswith(".mpd"):
+                    return 200, "application/dash+xml", (
+                        b'<MPD><Period><AdaptationSet><Representation>'
+                        b'<SegmentList><SegmentURL media="chunk.m4s"/></SegmentList>'
+                        b'</Representation></AdaptationSet></Period></MPD>'
+                    )
+                return 200, "application/json", b'{"error":"blocked"}'
+            check_m3u.request_bytes = fake_request
+            self.assertEqual(
+                check_m3u.check_stream([
+                    '#EXTINF:-1,Channel', 'https://example.test/live.mpd'
+                ]),
+                "transient",
+            )
+        finally:
+            check_m3u.request_bytes = original
+
     def test_hls_media_fetches_first_segment(self):
         original = check_m3u.fetch_segment
         try:
