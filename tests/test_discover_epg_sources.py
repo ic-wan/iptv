@@ -61,11 +61,11 @@ class EPGSourceDiscoveryTests(unittest.TestCase):
                 result,
             )
 
-    def test_merge_preserves_existing_sources_before_new_sources(self):
+    def test_merge_prioritizes_new_validated_sources_before_existing(self):
         merged = discover_epg_sources.merge_sources(
             ["old-b", "old-a", "old-b"], {"new-a", "new-b"}, 3
         )
-        self.assertEqual(merged, ["old-b", "old-a", "new-a"])
+        self.assertEqual(merged, ["new-a", "new-b", "old-b"])
 
     def test_rejects_foreign_xmltv(self):
         xml = b'''<tv>
