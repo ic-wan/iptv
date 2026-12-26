@@ -6,10 +6,10 @@ on:
       playlist_ref:
         description: "Branch or ref containing ich-iptv.m3u"
         required: true
-        default: "improve/indonesia-source-stream-epg"
+        default: "main"
         type: string
       timeout_seconds:
-        description: "Per-request timeout; 5 seconds keeps the 223-entry probe within the job budget"
+        description: "Per-request timeout in seconds; probe reads at most 4 KB per response"
         required: true
         default: "5"
         type: string
@@ -24,7 +24,7 @@ concurrency:
 jobs:
   geo-check-windows:
     runs-on: [self-hosted, Windows, X64]
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Checkout selected playlist ref
         uses: actions/checkout@v4
@@ -59,23 +59,52 @@ jobs:
             $index++
             $status = 0; $ctype = ""; $verdict = "network_error"; $detail = ""
             $safeUrl = $entry.url
+            $response = $null; $request = $null; $sample = ""
             try {
               $uri = [Uri]$entry.url
               $safeUrl = "$($uri.Scheme)://$($uri.Authority)$($uri.AbsolutePath)"
-              $response = Invoke-WebRequest -Uri $entry.url -Method Get -TimeoutSec $timeout -MaximumRedirection 5 -UseBasicParsing -Headers @{
-                "User-Agent" = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36"
-                "Accept" = "*/*"
-                "Referer" = "$($uri.Scheme)://$($uri.Authority)/"
+              $handler = [System.Net.Http.HttpClientHandler]::new()
+              $handler.AllowAutoRedirect = $true
+              $client = [System.Net.Http.HttpClient]::new($handler)
+              $client.Timeout = [System.Threading.Timeout]::InfiniteTimeSpan
+              $cts = [System.Threading.CancellationTokenSource]::new([TimeSpan]::FromSeconds($timeout))
+              try {
+                $request = [System.Net.Http.HttpRequestMessage]::new([System.Net.Http.HttpMethod]::Get, $entry.url)
+                $request.Headers.Range = [System.Net.Http.Headers.RangeHeaderValue]::new(0, 4095)
+                [void]$request.Headers.TryAddWithoutValidation("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36")
+                [void]$request.Headers.TryAddWithoutValidation("Accept", "*/*")
+                $request.Headers.Referrer = [Uri]"$($uri.Scheme)://$($uri.Authority)/"
+                $response = $client.SendAsync($request, [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead, $cts.Token).GetAwaiter().GetResult()
+                $status = [int]$response.StatusCode
+                $ctype = [string]$response.Content.Headers.ContentType
+                $sample = ""
+                  if ($response.IsSuccessStatusCode) {
+                  $stream = $response.Content.ReadAsStreamAsync().GetAwaiter().GetResult()
+                  $buffer = New-Object byte[] 4096
+                  $read = $stream.ReadAsync($buffer, 0, $buffer.Length, $cts.Token).GetAwaiter().GetResult()
+                  if ($read -gt 0) { $sample = [System.Text.Encoding]::UTF8.GetString($buffer, 0, $read) }
+                  $stream.Dispose()
+                } else {
+                  if ($status -in 401,403,451) { $verdict = "blocked_or_auth" }
+                  elseif ($status -in 404,410) { $verdict = "not_found" }
+                  elseif ($status -ge 500) { $verdict = "server_error" }
+                  else { $verdict = "http_error" }
+                }
+              } finally {
+                if ($null -ne $response) { $response.Dispose() }
+                if ($null -ne $request) { $request.Dispose() }
+                $cts.Dispose()
+                $client.Dispose()
+                $handler.Dispose()
               }
-              $status = [int]$response.StatusCode
-              $ctype = [string]$response.Headers["Content-Type"]
-              $sample = [string]$response.Content
-              if ($ctype -match "text/html" -or $sample -match "^\s*<!doctype\s+html|^\s*<html") { $verdict = "html_interstitial" }
-              elseif ($ctype -match "json" -or $sample -match "^\s*[\{\[]") { $verdict = "json_response" }
-              elseif ($ctype -match "mpegurl" -or $sample -match "^\s*#EXTM3U") { $verdict = "hls_manifest" }
-              elseif ($ctype -match "dash\+xml" -or $sample -match "<MPD(?:\s|>)") { $verdict = "dash_manifest" }
-              elseif ($ctype -match "^(video|audio)/") { $verdict = "media_response" }
-              else { $verdict = "ambiguous_2xx" }
+              if ($response -and $response.IsSuccessStatusCode) {
+                if ($ctype -match "text/html" -or $sample -match "^\s*<!doctype\s+html|^\s*<html") { $verdict = "html_interstitial" }
+                elseif ($ctype -match "json" -or $sample -match "^\s*[\{\[]") { $verdict = "json_response" }
+                elseif ($ctype -match "mpegurl" -or $sample -match "^\s*#EXTM3U") { $verdict = "hls_manifest" }
+                elseif ($ctype -match "dash\+xml" -or $sample -match "<MPD(?:\s|>)") { $verdict = "dash_manifest" }
+                elseif ($ctype -match "^(video|audio)/") { $verdict = "media_response" }
+                else { $verdict = "ambiguous_2xx" }
+              }
             } catch {
               $detail = $_.Exception.Message
               if ($_.Exception.Response) {
