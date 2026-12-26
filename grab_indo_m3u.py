@@ -157,7 +157,7 @@ def has_indonesia_marker(extinf, name, keywords):
     # XMLTV IDs conventionally end in .id, optionally followed by @quality/region.
     if re.search(r"(?:^|[.@])id(?:@[^.]*)?$", tvg_id):
         return True
-    if group in {"indonesia", "id", "lokal", "lokal (auto)"}:
+    if group in {"indonesia", "id"}:
         return True
     normalized = normalize_name(name)
     if normalized in KNOWN_INDONESIAN_NAMES:
@@ -210,7 +210,9 @@ def grab_and_merge_indo_channels():
     if os.path.exists(OUTPUT_M3U):
         with open(OUTPUT_M3U, encoding="utf-8-sig") as handle:
             old_lines = [line.rstrip("\r\n") for line in handle]
-        header = [line for line in old_lines if line and not line.startswith("#EXTINF:")]
+        first_entry = next((i for i, line in enumerate(old_lines)
+                            if line.startswith("#EXTINF:")), len(old_lines))
+        header = [line for line in old_lines[:first_entry] if line]
         existing = parse_entries("\n".join(old_lines))
     if not header:
         header = [M3U_HEADER]
