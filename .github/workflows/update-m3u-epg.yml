@@ -105,4 +105,4 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "Auto-update: IPTV playlist and active EPG schedules"
-          file_pattern: ich-iptv.m3u hapus.m3u epg-ich.xml.gz List_program.txt README.md
+          file_pattern: ich-iptv.m3u hapus.m3u epg-ich.xml.gz stream_health_state.json List_program.txt README.md
