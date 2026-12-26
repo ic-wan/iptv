@@ -138,5 +138,20 @@ class IndonesianGrabberTests(unittest.TestCase):
         self.assertEqual(updated, entry)
 
 
+    def test_generated_youtube_entries_are_forced_into_youtube_group(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "youtube.m3u8"
+            path.write_text(
+                '#EXTM3U\\n'
+                '#EXTINF:-1 tvg-id="yt.test" group-title="Music",Test Live\\n'
+                'https://manifest.googlevideo.com/api/manifest/hls_playlist/test\\n',
+                encoding="utf-8",
+            )
+            entries = grab_indo_m3u.load_youtube_entries(str(path))
+            self.assertEqual(len(entries), 1)
+            self.assertIn('group-title="Youtube"', entries[0][0])
+
 if __name__ == "__main__":
     unittest.main()
