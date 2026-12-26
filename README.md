@@ -6,14 +6,15 @@ Sistem otomatisasi pembaruan playlist IPTV dan EPG Indonesia yang berjalan secar
 ## 🚀 Arsitektur Pipeline
 
 1. **Grabber Pintar & Filter Keyword (`grab_indo_m3u.py`)**
-   - Mengambil sumber M3U yang dikonfigurasi di `m3u_source.txt`.
-   - Menyaring kandidat channel Indonesia dengan metadata dan kata kunci yang dikonfigurasi.
-   - Kategori `Lokal` dicadangkan untuk stasiun nasional utama; channel Indonesia lainnya masuk `Lokal (auto)`.
+   - Mengambil sumber M3U nasional dan regional yang dikurasi di `m3u_source.txt`, termasuk sumber iptv-org dan Open TV Atlas.
+   - Menyaring kandidat berdasarkan `tvg-country`, akhiran `.id` pada `tvg-id`, nama stasiun yang dikenal, dan kata kunci berbatas kata.
+   - Kategori `Lokal` dicadangkan untuk stasiun nasional utama; channel Indonesia lainnya masuk `Lokal (auto)`. Channel asing yang sebelumnya salah masuk grup lokal dipindahkan ke `Uncategorized`, bukan dihapus.
 
 2. **Pengecek Link 2-Level & Pemulihan (`check_m3u.py`)**
-   - Memeriksa respons HTTP dan konten stream, termasuk playlist HLS.
-   - Kegagalan sementara seperti timeout, geo-block, atau pembatasan akses harus dibedakan dari link mati terkonfirmasi.
-   - Arsip dan pemulihan link mengikuti hasil pemeriksaan; kegagalan sementara tidak boleh langsung dianggap mati.
+   - Memvalidasi playlist HLS, mengambil salah satu segmen media, serta memeriksa respons langsung dan manifest DASH.
+   - Menghormati header per-channel seperti User-Agent dan Referer.
+   - Timeout, DNS, 401/403, 429, dan kegagalan server diperlakukan sebagai hasil sementara; 404/410/451 harus gagal keras berulang sebelum masuk arsip.
+   - Riwayat kegagalan disimpan di `stream_health_state.json`; link yang kembali aktif dipulihkan dari `hapus.m3u`.
 
 3. **Penyaring Blacklist Global (`apply_blacklist.py`)**
    - Membersihkan channel yang terdaftar di dalam daftar blokir (`blacklist_program.txt`) dari playlist utama maupun arsip link mati.
@@ -41,6 +42,8 @@ Sistem otomatisasi pembaruan playlist IPTV dan EPG Indonesia yang berjalan secar
 - `m3u_source.txt` — Daftar tautan sumber M3U eksternal.
 - `youtube_source.txt` — Daftar tautan sumber playlist/live stream YouTube.
 - `epg_source.txt` — Daftar tautan atau sumber data EPG eksternal.
+- `stream_health_state.json` — Riwayat kegagalan keras stream agar link tidak langsung diarsipkan akibat satu kegagalan.
+- `tests/` — Pengujian otomatis untuk filter EPG, klasifikasi channel, pemeriksaan stream, dan blacklist.
 - 
 ---
 
