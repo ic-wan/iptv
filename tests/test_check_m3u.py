@@ -258,5 +258,36 @@ class StreamCheckerTests(unittest.TestCase):
         ]
         self.assertEqual(check_m3u.check_stream(entry), "transient")
 
+    def test_geo_lock_entries_are_retained_without_normal_health_archive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            main_path = os.path.join(directory, "main.m3u")
+            trash_path = os.path.join(directory, "trash.m3u")
+            state_path = os.path.join(directory, "state.json")
+            with open(main_path, "w", encoding="utf-8") as handle:
+                handle.write(
+                    '#EXTM3U\\n'
+                    '#EXTINF:-1 group-title="Geo-Lock",Restricted Channel\\n'
+                    'https://example.test/restricted.m3u8\\n'
+                )
+            old_values = (
+                check_m3u.INPUT_M3U, check_m3u.TRASH_M3U,
+                check_m3u.STATE_FILE, check_m3u.check_stream,
+            )
+            try:
+                check_m3u.INPUT_M3U = main_path
+                check_m3u.TRASH_M3U = trash_path
+                check_m3u.STATE_FILE = state_path
+                check_m3u.check_stream = lambda entry: (_ for _ in ()).throw(
+                    AssertionError("Geo-Lock entry must not enter normal archive check")
+                )
+                check_m3u.check_and_clean_playlists()
+                _, main_entries = check_m3u.parse_entries(main_path)
+                _, trash_entries = check_m3u.parse_entries(trash_path)
+                self.assertEqual(len(main_entries), 1)
+                self.assertEqual(len(trash_entries), 0)
+            finally:
+                (check_m3u.INPUT_M3U, check_m3u.TRASH_M3U,
+                 check_m3u.STATE_FILE, check_m3u.check_stream) = old_values
+
 if __name__ == "__main__":
     unittest.main()
