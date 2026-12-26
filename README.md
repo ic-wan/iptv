@@ -6,14 +6,14 @@ Sistem otomatisasi pembaruan playlist IPTV dan EPG Indonesia yang berjalan secar
 ## 🚀 Arsitektur Pipeline
 
 1. **Grabber Pintar & Filter Keyword (`grab_indo_m3u.py`)**
-   - Mengambil tautan sumber M3U mentah yang terdaftar di `m3u_source.txt`.
-   - Menyaring channel lokal berdasarkan daftar kata kunci fleksibel di `keyword.txt`.
-   - Menyeragamkan atribut grup secara bersih menjadi `Lokal (auto)` dan mencegah duplikasi URL.
+   - Mengambil sumber M3U yang dikonfigurasi di `m3u_source.txt`.
+   - Menyaring kandidat channel Indonesia dengan metadata dan kata kunci yang dikonfigurasi.
+   - Kategori `Lokal` dicadangkan untuk stasiun nasional utama; channel Indonesia lainnya masuk `Lokal (auto)`.
 
 2. **Pengecek Link 2-Level & Pemulihan (`check_m3u.py`)**
-   - **Level 1 (Quick Check):** Memastikan server merespons dengan status HTTP `200 OK`.
-   - **Level 2 (Deep Check):** Memeriksa isi payload stream `.m3u8` agar bebas dari halaman error atau blokir.
-   - Memindahkan link mati ke `hapus.m3u` serta otomatis memulihkan (*revival*) link yang kembali aktif.
+   - Memeriksa respons HTTP dan konten stream, termasuk playlist HLS.
+   - Kegagalan sementara seperti timeout, geo-block, atau pembatasan akses harus dibedakan dari link mati terkonfirmasi.
+   - Arsip dan pemulihan link mengikuti hasil pemeriksaan; kegagalan sementara tidak boleh langsung dianggap mati.
 
 3. **Penyaring Blacklist Global (`apply_blacklist.py`)**
    - Membersihkan channel yang terdaftar di dalam daftar blokir (`blacklist_program.txt`) dari playlist utama maupun arsip link mati.
@@ -21,8 +21,15 @@ Sistem otomatisasi pembaruan playlist IPTV dan EPG Indonesia yang berjalan secar
 4. **Generator Laporan Program (`generate_program_list.py`)**
    - Membuat laporan rekapitulasi terstruktur per kategori ke dalam file `List_program.txt`.
 
-5. **Otomatisasi GitHub Actions (`update-m3u-epg.yml`)**
-   - Menjalankan seluruh rangkaian skrip secara otomatis setiap hari sekali pada pukul 09:00 WIB (02:00 UTC) atau via tombol *Run workflow* manual.
+5. **Generator EPG (`generate_epg.py`)**
+   - Menggabungkan sumber XMLTV dari `epg_source.txt` dan mencocokkan channel dengan playlist.
+   - Mengutamakan `tvg-id`, lalu nama channel dengan pencocokan ketat untuk mengurangi salah pemetaan.
+   - Hanya channel yang memiliki programme valid dan belum kedaluwarsa yang dimasukkan ke EPG; channel dengan jadwal kosong dikeluarkan.
+   - Jika seluruh hasil sumber kosong atau tidak valid, file EPG terakhir yang valid dipertahankan.
+
+6. **Otomatisasi GitHub Actions (`update-m3u-epg.yml`)**
+   - Menjalankan pembaruan setiap hari pukul 03:00 WIB (20:00 UTC hari sebelumnya) atau melalui *Run workflow* manual.
+   - Melakukan validasi playlist dan XMLTV sebelum hasil di-commit.
 
 ---
 
