@@ -11,6 +11,7 @@ class EPGFilteringTests(unittest.TestCase):
         local = generate_epg.parse_xmltv_time("20261226190000 +0700")
         self.assertEqual(utc, local)
         self.assertIsNone(generate_epg.parse_xmltv_time("invalid"))
+        self.assertIsNone(generate_epg.parse_xmltv_time("20261226120000garbage"))
 
     def test_empty_title_is_not_a_usable_schedule(self):
         now = datetime(2026, 12, 26, 0, 0, tzinfo=timezone.utc)
