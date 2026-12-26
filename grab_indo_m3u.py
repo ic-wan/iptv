@@ -294,6 +294,58 @@ def load_youtube_entries(path="youtube.m3u8"):
     return result
 
 
+def merge_youtube_entries(existing, generated, status):
+    """Apply YouTube refresh only when the grabber reports explicit completeness.
+
+    Complete runs replace stale entries. Partial runs preserve known-good entries
+    and append fresh URLs; missing/invalid status is non-destructive.
+    """
+    old_youtube = [
+        entry for entry in existing
+        if attributes(entry[0]).get("group-title", "").casefold()
+        in {"youtube", "youtube music"}
+    ]
+    non_youtube = [entry for entry in existing if entry not in old_youtube]
+    if not isinstance(status, dict):
+        return existing, "status_missing"
+    try:
+        ok = int(status.get("ok", 0))
+        failed = int(status.get("failed", 0))
+        expanded = int(status.get("expanded", 0))
+    except (TypeError, ValueError):
+        return existing, "status_invalid"
+    if ok <= 0:
+        return existing, "no_success"
+    if failed == 0 and expanded >= ok:
+        result = non_youtube
+        mode = "complete_replace"
+    else:
+        result = list(existing)
+        mode = "partial_preserve"
+    seen = {canonical_url(url) for entry in result if (url := get_url(entry))}
+    added = 0
+    for entry in generated:
+        url = get_url(entry)
+        if not url:
+            continue
+        key = canonical_url(url)
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(entry)
+        added += 1
+    return result, f"{mode}:{added}"
+
+
+def load_youtube_status(path="youtube-grabber-status.json"):
+    import json
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return None
+
+
 def grab_and_merge_indo_channels():
     keywords = load_keywords(KEYWORD_FILE)
     blacklist = load_blacklist(BLACKLIST_FILE)
@@ -318,15 +370,14 @@ def grab_and_merge_indo_channels():
     # Reclassify local/foreign legacy entries but leave dedicated YouTube groups
     # untouched until they are refreshed from the grabber output.
     existing = [set_existing_local_group(entry, keywords, geo_lock_entries) for entry in existing]
-    # Remove stale YouTube entries only when a fresh grabber output exists.
-    # When YouTube extraction fails entirely, preserve the previous known-good
-    # Youtube entries rather than wiping them.
+    # A playlist with at least one channel is not proof that all configured
+    # sources were resolved. Require the grabber's explicit summary before
+    # replacing anything; partial success is additive and non-destructive.
     generated_youtube = load_youtube_entries()
-    if generated_youtube:
-        existing = [entry for entry in existing
-                    if attributes(entry[0]).get("group-title", "").casefold()
-                    not in {"youtube", "youtube music"}]
-        existing.extend(generated_youtube)
+    existing, youtube_merge_mode = merge_youtube_entries(
+        existing, generated_youtube, load_youtube_status()
+    )
+    print(f"[YOUTUBE] Merge mode: {youtube_merge_mode}")
 
     seen = {canonical_url(url) for entry in existing if (url := get_url(entry))}
     added = rejected = blacklisted = duplicates = 0
