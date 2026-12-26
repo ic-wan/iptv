@@ -64,12 +64,12 @@ jobs:
           python - <<'PY'
           import gzip
           import re
-          from datetime import datetime, timezone
+          from datetime import datetime, timezone, timedelta
           import xml.etree.ElementTree as ET
 
           with open("ich-iptv.m3u", encoding="utf-8") as f:
               lines = [line.strip() for line in f]
-          if not lines or not lines[0].lstrip("\\ufeff").startswith("#EXTM3U"):
+          if not lines or not lines[0].lstrip("\ufeff").startswith("#EXTM3U"):
               raise SystemExit("Playlist tidak memiliki header #EXTM3U")
 
           entries = []
@@ -79,7 +79,7 @@ jobs:
                   if current is not None:
                       entries.append(current)
                   current = {"has_url": False, "id": None}
-                  match = re.search(r'\\btvg-id="([^"]*)"', line, re.I)
+                  match = re.search(r'\btvg-id="([^"]*)"', line, re.I)
                   current["id"] = match.group(1).strip() if match else None
               elif current is not None and line and not line.startswith("#"):
                   current["has_url"] = True
@@ -115,10 +115,19 @@ jobs:
           malformed_time = 0
           for programme in programmes:
               try:
-                  stop = datetime.strptime(
-                      programme.get("stop", "")[:14], "%Y%m%d%H%M%S"
-                  ).replace(tzinfo=timezone.utc)
-                  if stop <= now:
+                  raw_stop = programme.get("stop", "").strip()
+                  match = re.fullmatch(r"(\\d{14})(?:\\s*([+-])(\\d{2})(\\d{2}))?", raw_stop)
+                  if not match:
+                      raise ValueError("format timestamp tidak dikenal")
+                  stop = datetime.strptime(match.group(1), "%Y%m%d%H%M%S")
+                  if match.group(2):
+                      minutes = int(match.group(3)) * 60 + int(match.group(4))
+                      if match.group(2) == "-":
+                          minutes = -minutes
+                      stop = stop.replace(tzinfo=timezone(timedelta(minutes=minutes)))
+                  else:
+                      stop = stop.replace(tzinfo=timezone.utc)
+                  if stop.astimezone(timezone.utc) <= now:
                       expired += 1
               except ValueError:
                   malformed_time += 1
