@@ -1,0 +1,3 @@
+## Verified geo-blocked IPTV channels only.
+## Add one exact tvg-id or normalized channel name per line after Indonesian-runner confirmation.
+## HTTP 403 alone is not proof of geo-lock.
