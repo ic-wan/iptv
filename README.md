@@ -6,14 +6,16 @@ Sistem otomatisasi pembaruan playlist IPTV dan EPG Indonesia yang berjalan secar
 ## 🚀 Arsitektur Pipeline
 
 1. **Grabber Pintar & Filter Keyword (`grab_indo_m3u.py`)**
-   - Mengambil tautan sumber M3U mentah yang terdaftar di `m3u_source.txt`.
-   - Menyaring channel lokal berdasarkan daftar kata kunci fleksibel di `keyword.txt`.
-   - Menyeragamkan atribut grup secara bersih menjadi `Lokal (auto)` dan mencegah duplikasi URL.
+   - Menjalankan `discover_m3u_sources.py` untuk mencari repositori publik bertema IPTV Indonesia/Indo, lalu memeriksa isi playlist sebelum menyimpan sumber baru.
+   - Menggabungkan sumber M3U nasional dan regional terkurasi di `m3u_source.txt` dengan hasil discovery di `m3u_discovered.txt`.
+   - Menyaring kandidat berdasarkan `tvg-country`, akhiran `.id` pada `tvg-id`, nama stasiun yang dikenal, dan kata kunci berbatas kata.
+   - Kategori `Lokal` dicadangkan untuk stasiun nasional utama; channel Indonesia lainnya masuk `Lokal (auto)`. Channel asing yang sebelumnya salah masuk grup lokal dipindahkan ke `Uncategorized`, bukan dihapus.
 
 2. **Pengecek Link 2-Level & Pemulihan (`check_m3u.py`)**
-   - **Level 1 (Quick Check):** Memastikan server merespons dengan status HTTP `200 OK`.
-   - **Level 2 (Deep Check):** Memeriksa isi payload stream `.m3u8` agar bebas dari halaman error atau blokir.
-   - Memindahkan link mati ke `hapus.m3u` serta otomatis memulihkan (*revival*) link yang kembali aktif.
+   - Memvalidasi playlist HLS, mengambil salah satu segmen media, serta memeriksa respons langsung dan manifest DASH.
+   - Menghormati header per-channel seperti User-Agent dan Referer.
+   - Timeout, DNS, 401/403, 429, dan kegagalan server diperlakukan sebagai hasil sementara; 404/410/451 harus gagal keras berulang sebelum masuk arsip.
+   - Riwayat kegagalan disimpan di `stream_health_state.json`; link yang kembali aktif dipulihkan dari `hapus.m3u`.
 
 3. **Penyaring Blacklist Global (`apply_blacklist.py`)**
    - Membersihkan channel yang terdaftar di dalam daftar blokir (`blacklist_program.txt`) dari playlist utama maupun arsip link mati.
@@ -21,8 +23,16 @@ Sistem otomatisasi pembaruan playlist IPTV dan EPG Indonesia yang berjalan secar
 4. **Generator Laporan Program (`generate_program_list.py`)**
    - Membuat laporan rekapitulasi terstruktur per kategori ke dalam file `List_program.txt`.
 
-5. **Otomatisasi GitHub Actions (`update-m3u-epg.yml`)**
-   - Menjalankan seluruh rangkaian skrip secara otomatis setiap hari sekali pada pukul 09:00 WIB (02:00 UTC) atau via tombol *Run workflow* manual.
+5. **Generator EPG (`generate_epg.py`)**
+   - Menjalankan `discover_epg_sources.py` untuk mencari repositori publik XMLTV Indonesia/Indo dan memeriksa bahwa file benar-benar berisi channel Indonesia serta programme.
+   - Menggabungkan sumber terkurasi `epg_source.txt` dengan hasil discovery `epg_discovered.txt`, lalu mencocokkan channel dengan playlist.
+   - Mengutamakan `tvg-id`, lalu nama channel dengan pencocokan ketat untuk mengurangi salah pemetaan.
+   - Hanya channel yang memiliki programme valid dan belum kedaluwarsa yang dimasukkan ke EPG; channel dengan jadwal kosong dikeluarkan.
+   - Jika seluruh hasil sumber kosong atau tidak valid, file EPG terakhir yang valid dipertahankan.
+
+6. **Otomatisasi GitHub Actions (`update-m3u-epg.yml`)**
+   - Menjalankan pembaruan setiap hari pukul 03:00 WIB (20:00 UTC hari sebelumnya) atau melalui *Run workflow* manual.
+   - Melakukan validasi playlist dan XMLTV sebelum hasil di-commit.
 
 ---
 
@@ -31,9 +41,13 @@ Sistem otomatisasi pembaruan playlist IPTV dan EPG Indonesia yang berjalan secar
 - `List_program.txt` — Laporan rekapitulasi daftar channel dan grup.
 - `keyword.txt` — Konfigurasi kata kunci pencarian channel.
 - `blacklist_program.txt` — Daftar hitam channel/program yang ingin diabaikan.
-- `m3u_source.txt` — Daftar tautan sumber M3U eksternal.
+- `m3u_source.txt` — Daftar sumber M3U eksternal terkurasi.
+- `m3u_discovered.txt` — Sumber M3U baru hasil pencarian repositori publik dan pemeriksaan isi playlist.
 - `youtube_source.txt` — Daftar tautan sumber playlist/live stream YouTube.
-- `epg_source.txt` — Daftar tautan atau sumber data EPG eksternal.
+- `epg_source.txt` — Daftar sumber XMLTV EPG eksternal terkurasi.
+- `epg_discovered.txt` — Sumber XMLTV hasil pencarian repositori publik yang memiliki jadwal Indonesia.
+- `stream_health_state.json` — Riwayat kegagalan keras stream agar link tidak langsung diarsipkan akibat satu kegagalan.
+- `tests/` — Pengujian otomatis untuk filter EPG, klasifikasi channel, pemeriksaan stream, dan blacklist.
 - 
 ---
 

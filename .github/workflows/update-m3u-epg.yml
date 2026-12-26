@@ -2,9 +2,16 @@ name: Update IPTV Playlist & EPG
 
 on:
   schedule:
-    # Dijalankan setiap 7 hari sekali pada jam 16:00 UTC (Jam 23:00 WIB)
-    - cron: '0 16 * * 5'
+    # 03:00 WIB setiap hari = 20:00 UTC hari sebelumnya
+    - cron: '0 20 * * *'
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-iptv-playlist-epg
+  cancel-in-progress: false
 
 jobs:
   update-playlist:
@@ -17,31 +24,142 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.11'
 
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
-      - name: 1. Run Grabber Script
+      - name: 1. Discover Indonesian M3U sources
+        run: python discover_m3u_sources.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 2a. Generate YouTube live playlist
+        run: |
+          if [ -f youtube_source.txt ] && grep -Ev '^[[:space:]]*(#|$)' youtube_source.txt | grep -q .; then
+            git clone --depth 1 --branch fix/yt-dlp-live-engine https://github.com/ic-wan/YouTubeToM3U8.git /tmp/YouTubeToM3U8
+            cp youtube_source.txt /tmp/YouTubeToM3U8/youtubeLink.txt
+            cd /tmp/YouTubeToM3U8
+            python -m pip install --upgrade pip
+            pip install -r requirements.txt
+            python YouTubeLinkGrabber.py > "$GITHUB_WORKSPACE/youtube.m3u8"
+            grep -q '^#EXTINF:' "$GITHUB_WORKSPACE/youtube.m3u8"
+            cd "$GITHUB_WORKSPACE"
+          else
+            printf '#EXTM3U\\n' > youtube.m3u8
+          fi
+
+      - name: 2. Run Grabber Script
         run: python grab_indo_m3u.py
 
-      - name: 2. Run 2-Level Link Checker
+      - name: 3. Run 2-Level Link Checker
         run: python check_m3u.py
 
-      - name: 3. Run Global Blacklist Filter
+      - name: 4. Run Global Blacklist Filter
         run: python apply_blacklist.py
 
-      - name: 4. Run Program List Generator
+      - name: 5. Run Program List Generator
         run: python generate_program_list.py
 
-      - name: 5. Run EPG Generator
+      - name: 6. Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: 7. Discover Indonesian EPG sources
+        run: python discover_epg_sources.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 8. Run EPG Generator (active schedules only)
         run: python generate_epg.py
 
-      - name: 6. Update README with Program List (Active Only)
+      - name: 9. Validate generated playlist and EPG
         run: |
-          python -c '
+          python - <<'PY'
+          import gzip
+          import re
+          from datetime import datetime, timezone, timedelta
+          import xml.etree.ElementTree as ET
+
+          with open("ich-iptv.m3u", encoding="utf-8") as f:
+              lines = [line.strip() for line in f]
+          if not lines or not lines[0].lstrip("\ufeff").startswith("#EXTM3U"):
+              raise SystemExit("Playlist tidak memiliki header #EXTM3U")
+
+          entries = []
+          current = None
+          for line in lines[1:]:
+              if line.startswith("#EXTINF:"):
+                  if current is not None:
+                      entries.append(current)
+                  current = {"has_url": False, "id": None}
+                  match = re.search(r'\btvg-id="([^"]*)"', line, re.I)
+                  current["id"] = match.group(1).strip() if match else None
+              elif current is not None and line and not line.startswith("#"):
+                  current["has_url"] = True
+          if current is not None:
+              entries.append(current)
+          if not entries:
+              raise SystemExit("Playlist hasil proses kosong: tidak ada entri EXTINF")
+          malformed = sum(not entry["has_url"] for entry in entries)
+          if malformed:
+              raise SystemExit(f"Playlist memiliki {malformed} entri tanpa URL stream")
+          playlist_ids = {entry["id"] for entry in entries if entry["id"]}
+
+          with gzip.open("epg-ich.xml.gz", "rb") as f:
+              root = ET.fromstring(f.read())
+          if root.tag != "tv":
+              raise SystemExit("Root EPG bukan <tv>")
+          channels = root.findall("channel")
+          programmes = root.findall("programme")
+          if not channels or not programmes:
+              raise SystemExit("EPG kosong: channel/programme wajib tersedia")
+          channel_ids = {ch.get("id") for ch in channels if ch.get("id")}
+          if not channel_ids.issubset(playlist_ids):
+              raise SystemExit(
+                  f"EPG memuat {len(channel_ids - playlist_ids)} channel yang tidak ada di playlist"
+              )
+          orphaned = [p.get("channel") for p in programmes
+                      if p.get("channel") not in channel_ids]
+          if orphaned:
+              raise SystemExit(f"EPG memiliki programme tanpa channel: {len(orphaned)}")
+
+          now = datetime.now(timezone.utc)
+          expired = 0
+          malformed_time = 0
+          for programme in programmes:
+              try:
+                  raw_stop = programme.get("stop", "").strip()
+                  match = re.fullmatch(r"(\d{14})(?:\s*([+-])(\d{2})(\d{2}))?", raw_stop)
+                  if not match:
+                      raise ValueError("format timestamp tidak dikenal")
+                  stop = datetime.strptime(match.group(1), "%Y%m%d%H%M%S")
+                  if match.group(2):
+                      minutes = int(match.group(3)) * 60 + int(match.group(4))
+                      if match.group(2) == "-":
+                          minutes = -minutes
+                      stop = stop.replace(tzinfo=timezone(timedelta(minutes=minutes)))
+                  else:
+                      stop = stop.replace(tzinfo=timezone.utc)
+                  if stop.astimezone(timezone.utc) <= now:
+                      expired += 1
+              except ValueError:
+                  malformed_time += 1
+          if expired or malformed_time:
+              raise SystemExit(
+                  f"EPG tidak segar/valid: {expired} programme kedaluwarsa, "
+                  f"{malformed_time} timestamp stop tidak valid"
+              )
+          print(
+              f"Validasi OK: {len(entries)} entri playlist, "
+              f"{len(channels)} channel EPG, {len(programmes)} programme aktif."
+          )
+          PY
+
+      - name: 10. Update README with Program List
+        run: |
+          python - <<'PY'
           with open("List_program.txt", "r", encoding="utf-8") as f:
               prog_content = f.read()
 
@@ -53,23 +171,21 @@ jobs:
 
           start_marker = "<!-- START_PROGRAM_LIST -->"
           end_marker = "<!-- END_PROGRAM_LIST -->"
-
-          new_section = f"{start_marker}\n```text\n{prog_content.strip()}\n```\n{end_marker}"
+          new_section = f"{start_marker}\n\x60\x60\x60text\n{prog_content.strip()}\n\x60\x60\x60\n{end_marker}"
 
           if start_marker in readme and end_marker in readme:
-              parts = readme.split(start_marker)
-              before = parts[0]
-              after = readme.split(end_marker)[1]
-              new_readme = before + new_section + after
+              before = readme.split(start_marker)[0]
+              after = readme.split(end_marker, 1)[1]
+              readme = before + new_section + after
           else:
-              new_readme = readme.strip() + "\n\n## 📺 Live Program List\n" + new_section + "\n"
+              readme = readme.rstrip() + "\n\n## 📺 Live Program List\n" + new_section + "\n"
 
           with open("README.md", "w", encoding="utf-8") as f:
-              f.write(new_readme)
-          '
+              f.write(readme)
+          PY
 
       - name: Commit and push changes
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "Auto-update: IPTV pipelines, EPG, and README.md"
-          file_pattern: ich-iptv.m3u hapus.m3u epg-ich.xml.gz List_program.txt blacklist_program.txt keyword.txt epg_source.txt README.md
+          commit_message: "Auto-update: IPTV playlist and active EPG schedules"
+          file_pattern: ich-iptv.m3u hapus.m3u epg-ich.xml.gz stream_health_state.json m3u_discovered.txt epg_discovered.txt youtube.m3u8 List_program.txt README.md

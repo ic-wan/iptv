@@ -1,0 +1,184 @@
+import unittest
+
+import grab_indo_m3u
+
+
+class IndonesianGrabberTests(unittest.TestCase):
+    def test_country_id_tvg_id_is_indonesian(self):
+        self.assertTrue(grab_indo_m3u.has_indonesia_marker(
+            '#EXTINF:-1 tvg-id="Example.id@HD",Example Channel',
+            "Example Channel",
+            [],
+        ))
+
+    def test_country_attribute_is_indonesian(self):
+        self.assertTrue(grab_indo_m3u.has_indonesia_marker(
+            '#EXTINF:-1 tvg-country="ID",Example Channel',
+            "Example Channel",
+            [],
+        ))
+
+    def test_short_id_keyword_does_not_match_foreign_channel(self):
+        self.assertFalse(grab_indo_m3u.has_indonesia_marker(
+            '#EXTINF:-1 tvg-id="foreign.us",Video ID TV',
+            "Video ID TV",
+            ["indonesia", "rcti"],
+        ))
+
+    def test_known_regional_station_is_indonesian(self):
+        self.assertTrue(grab_indo_m3u.has_indonesia_marker(
+            '#EXTINF:-1 tvg-id="",Bandung TV',
+            "Bandung TV",
+            [],
+        ))
+
+    def test_national_channel_uses_lokal_group(self):
+        self.assertEqual(grab_indo_m3u.classify_group("RCTI HD"), "Lokal")
+
+    def test_regional_channel_uses_auto_group(self):
+        self.assertEqual(grab_indo_m3u.classify_group("Bandung TV"), "Lokal (auto)")
+
+    def test_foreign_channel_not_kept_in_local_auto(self):
+        entry = [
+            '#EXTINF:-1 tvg-id="NHK.jp" group-title="Lokal",NHK World Japan',
+            "https://example.test/nhk.m3u8",
+        ]
+        updated = grab_indo_m3u.set_existing_local_group(entry, [])
+        self.assertIn('group-title="International"', updated[0])
+
+    def test_nhk_world_moves_to_international_not_lokal(self):
+        entry = [
+            '#EXTINF:-1 tvg-id="nhkworld.id" group-title="Lokal",NHK World Japan',
+            "https://example.test/nhk.m3u8",
+        ]
+        updated = grab_indo_m3u.set_existing_local_group(entry, [])
+        self.assertIn('group-title="International"', updated[0])
+
+    def test_foreign_names_override_misleading_indonesian_ids(self):
+        cases = [
+            ("ABC Australia", "International"),
+            ("24 Horas", "International"),
+            ("24 Канал (1080p)", "International"),
+            ("A Spor SD (1080p)", "Sports"),
+            ("Animal Planet", "Documentary"),
+        ]
+        for name, expected_group in cases:
+            with self.subTest(name=name):
+                entry = [
+                    f'#EXTINF:-1 tvg-id="misleading.id" group-title="Lokal (auto)",{name}',
+                    "https://example.test/foreign.m3u8",
+                ]
+                updated = grab_indo_m3u.set_existing_local_group(entry, [])
+                self.assertIn(f'group-title="{expected_group}"', updated[0])
+
+    def test_additional_foreign_names_override_misleading_indonesian_ids(self):
+        cases = [
+            ("Iunior TV (1080p)", "International"),
+            ("Cao Bằng TV (720p)", "International"),
+            ("Love the Planet (1080p)", "International"),
+            ("Inter TV (1080p)", "International"),
+            ("A Para (1080p)", "International"),
+            ("MaEzer Semay TV (1080p)", "International"),
+            ("Radio 51 TV", "Radio"),
+        ]
+        for name, expected_group in cases:
+            with self.subTest(name=name):
+                entry = [
+                    f'#EXTINF:-1 tvg-country="ID" group-title="Lokal (auto)",{name}',
+                    "https://example.test/foreign.m3u8",
+                ]
+                updated = grab_indo_m3u.set_existing_local_group(entry, [])
+                self.assertIn(f'group-title="{expected_group}"', updated[0])
+
+    def test_foreign_country_suffix_overrides_misleading_indonesia_metadata(self):
+        cases = [
+            ("Azan TV", "AzanTV.ca@SD", "International"),
+            ("ATV (Turkiye)", "ATV.tr@SD", "International"),
+            ("MTV Ridiculousness LatAm", "MTVRidiculousness.us@LatAm", "Music"),
+        ]
+        for name, tvg_id, expected_group in cases:
+            with self.subTest(name=name):
+                entry = [
+                    f'#EXTINF:-1 tvg-id="{tvg_id}" tvg-country="ID" group-title="Lokal (auto)",{name}',
+                    "https://example.test/foreign.m3u8",
+                ]
+                updated = grab_indo_m3u.set_existing_local_group(entry, [])
+                self.assertIn(f'group-title="{expected_group}"', updated[0])
+
+    def test_foreign_kids_channel_moves_to_kids_group(self):
+        entry = [
+            '#EXTINF:-1 tvg-id="MoonbugKids.uk@SD" group-title="Lokal (auto)",Moonbug Kids',
+            "https://example.test/kids.m3u8",
+        ]
+        updated = grab_indo_m3u.set_existing_local_group(entry, [])
+        self.assertIn('group-title="Kids"', updated[0])
+
+    def test_foreign_news_channel_moves_to_news_group(self):
+        entry = [
+            '#EXTINF:-1 tvg-id="France24.fr" group-title="Lokal (auto)",France 24',
+            "https://example.test/news.m3u8",
+        ]
+        updated = grab_indo_m3u.set_existing_local_group(entry, [])
+        self.assertIn('group-title="News"', updated[0])
+
+    def test_foreign_unknown_channel_uses_international_fallback(self):
+        entry = [
+            '#EXTINF:-1 tvg-id="PeerTV.it" group-title="Lokal (auto)",Peer TV Sudtirol',
+            "https://example.test/peer.m3u8",
+        ]
+        updated = grab_indo_m3u.set_existing_local_group(entry, [])
+        self.assertIn('group-title="International"', updated[0])
+
+    def test_existing_youtube_group_is_preserved(self):
+        entry = [
+            '#EXTINF:-1 group-title="Youtube Music" tvg-name="YouTube Stream",YouTube Stream',
+            "https://www.youtube.com/watch?v=abc",
+        ]
+        updated = grab_indo_m3u.set_existing_local_group(entry, [])
+        self.assertEqual(updated, entry)
+
+
+    def test_generated_youtube_entries_are_forced_into_youtube_group(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "youtube.m3u8"
+            path.write_text(
+                '#EXTM3U\n'
+                '#EXTINF:-1 tvg-id="yt.test" group-title="Music",Test Live\n'
+                'https://manifest.googlevideo.com/api/manifest/hls_playlist/test\n',
+                encoding="utf-8",
+            )
+            entries = grab_indo_m3u.load_youtube_entries(str(path))
+            self.assertEqual(len(entries), 1)
+            self.assertIn('group-title="Youtube"', entries[0][0])
+
+
+    def test_explicit_geo_block_annotation_moves_entry_to_geo_lock(self):
+        entry = [
+            '#EXTINF:-1 tvg-id="TestChannel.id" group-title="Lokal (auto)",Test Channel [Geo-blocked]',
+            "https://example.test/live.m3u8",
+        ]
+        updated = grab_indo_m3u.set_existing_local_group(entry, [])
+        self.assertIn('group-title="Geo-Lock"', updated[0])
+
+    def test_registry_tvg_id_moves_entry_to_geo_lock(self):
+        entry = [
+            '#EXTINF:-1 tvg-id="TestChannel.id" group-title="Lokal (auto)",Test Channel',
+            "https://example.test/live.m3u8",
+        ]
+        updated = grab_indo_m3u.set_existing_local_group(
+            entry, [], {"testchannel.id"}
+        )
+        self.assertIn('group-title="Geo-Lock"', updated[0])
+
+    def test_http_403_is_not_automatically_geo_lock(self):
+        entry = [
+            '#EXTINF:-1 tvg-id="TestChannel.id" group-title="Lokal (auto)",Test Channel',
+            "https://example.test/live.m3u8",
+        ]
+        updated = grab_indo_m3u.set_existing_local_group(entry, [])
+        self.assertNotIn('group-title="Geo-Lock"', updated[0])
+
+if __name__ == "__main__":
+    unittest.main()
