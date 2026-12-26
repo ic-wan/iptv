@@ -83,6 +83,42 @@ def request_bytes(url, headers, limit=MAX_PLAYLIST_BYTES):
         return status, content_type, payload
 
 
+def is_error_payload(payload, content_type=""):
+    """Detect common non-media success bodies without treating them as dead streams."""
+    sample = payload[:2048].lstrip(b"\\xef\\xbb\\xbf\\x00\\t\\r\\n ").lower()
+    mime = (content_type or "").split(";", 1)[0].strip().lower()
+    if mime in ("text/html", "application/json", "text/json", "application/problem+json"):
+        return True
+    if sample.startswith((b"<!doctype html", b"<html", b"{", b"[")):
+        return True
+    if sample.startswith((b"<?xml", b"<error", b"<html")):
+        return True
+    return False
+
+
+def looks_like_media(payload, content_type=""):
+    """Return true only for recognizable media bytes or an explicit audio/video MIME."""
+    if not payload or is_error_payload(payload, content_type):
+        return False
+    mime = (content_type or "").split(";", 1)[0].strip().lower()
+    if mime.startswith(("video/", "audio/")):
+        return True
+
+    data = payload[:4096]
+    if data.startswith((b"ID3", b"fLaC", b"OggS", b"RIFF", b"\\x1a\\x45\\xdf\\xa3")):
+        return True
+    if len(data) >= 8 and data[4:8] == b"ftyp":
+        return True
+    if len(data) >= 2 and data[0] == 0xFF and (
+        data[1] & 0xE0 == 0xE0 or data[1] in (0xF1, 0xF9)
+    ):
+        return True
+    # MPEG-TS commonly starts with 0x47 at 188-byte packet intervals.
+    if len(data) >= 376 and data[0] == 0x47 and data[188] == 0x47:
+        return True
+    return False
+
+
 def classify_http_error(code):
     if code in (404, 410, 451):
         return "hard_failure"
@@ -94,7 +130,7 @@ def classify_http_error(code):
 def fetch_segment(segment_url, headers):
     try:
         status, content_type, payload = request_bytes(segment_url, headers, 4096)
-        if 200 <= status < 300 and payload and b"<html" not in payload[:512].lower():
+        if 200 <= status < 300 and looks_like_media(payload, content_type):
             return "active"
         if 400 <= status < 500 and status not in (401, 403, 408, 429):
             return "hard_failure"
@@ -168,7 +204,7 @@ def check_stream(entry):
         status, content_type, payload = request_bytes(url, headers)
         if not 200 <= status < 300:
             return "transient"
-        if not payload or b"<html" in payload[:512].lower():
+        if not payload or is_error_payload(payload, content_type):
             return "transient"
 
         is_hls = path.endswith((".m3u8", ".m3u")) or "mpegurl" in content_type or payload.lstrip().startswith(b"#EXTM3U")
@@ -182,7 +218,7 @@ def check_stream(entry):
             except ET.ParseError:
                 return "transient"
 
-        return "active"
+        return "active" if looks_like_media(payload, content_type) else "transient"
     except urllib.error.HTTPError as exc:
         return classify_http_error(exc.code)
     except (urllib.error.URLError, TimeoutError, OSError, ValueError):
