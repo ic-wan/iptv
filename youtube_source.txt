@@ -1,1 +1,3 @@
-
+## Format: Channel Name || Channel ID || Category
+## Place one YouTube URL on the next line. Direct .m3u8 URLs are also accepted.
+## YouTube live/channel URLs are resolved by the YouTubeToM3U8 engine.
