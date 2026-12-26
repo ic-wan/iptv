@@ -215,6 +215,23 @@ class IndonesianGrabberTests(unittest.TestCase):
         self.assertIn("https://example.test/known.m3u8", urls)
         self.assertIn("https://example.test/fresh.m3u8", urls)
 
+    def test_playlist_at_expansion_cap_is_treated_as_partial(self):
+        old = [[
+            '#EXTINF:-1 group-title="Youtube",Beyond cap old channel',
+            "https://example.test/old-channel.m3u8",
+        ]]
+        fresh = [[
+            '#EXTINF:-1 group-title="Youtube",First 30 result',
+            "https://example.test/fresh-channel.m3u8",
+        ]]
+        result, mode = grab_indo_m3u.merge_youtube_entries(
+            old, fresh, {"ok": 30, "failed": 0, "expanded": 30}
+        )
+        urls = [grab_indo_m3u.get_url(entry) for entry in result]
+        self.assertEqual(mode, "partial_preserve:1")
+        self.assertIn("https://example.test/old-channel.m3u8", urls)
+        self.assertIn("https://example.test/fresh-channel.m3u8", urls)
+
     def test_partial_youtube_refresh_deduplicates_existing_url(self):
         old = [[
             '#EXTINF:-1 group-title="Youtube",Existing',
