@@ -118,16 +118,23 @@ def validate_hls(url, headers, payload):
                 variants.append(next_uri)
 
     if variants:
-        variant_url = urllib.parse.urljoin(url, variants[0])
-        try:
-            status, content_type, variant_payload = request_bytes(variant_url, headers)
-            if not 200 <= status < 300:
-                return "transient"
-            return validate_hls_media(variant_url, headers, variant_payload)
-        except urllib.error.HTTPError as exc:
-            return classify_http_error(exc.code)
-        except (urllib.error.URLError, TimeoutError, OSError):
-            return "transient"
+        results = []
+        for variant in variants[:3]:
+            variant_url = urllib.parse.urljoin(url, variant)
+            try:
+                status, content_type, variant_payload = request_bytes(variant_url, headers)
+                if not 200 <= status < 300:
+                    results.append("transient")
+                    continue
+                result = validate_hls_media(variant_url, headers, variant_payload)
+                if result == "active":
+                    return "active"
+                results.append(result)
+            except urllib.error.HTTPError as exc:
+                results.append(classify_http_error(exc.code))
+            except (urllib.error.URLError, TimeoutError, OSError):
+                results.append("transient")
+        return "transient" if "transient" in results else "hard_failure"
 
     return validate_hls_media(url, headers, payload)
 
@@ -136,13 +143,18 @@ def validate_hls_media(url, headers, payload):
     text = payload.decode("utf-8-sig", errors="replace")
     if not text.lstrip().startswith("#EXTM3U"):
         return "transient"
-    segment = next((line.strip() for line in text.splitlines()
-                    if line.strip() and not line.lstrip().startswith("#")), None)
-    if not segment:
-        # A syntactically valid but currently empty live playlist is not proof
-        # that the channel is permanently dead.
+    segments = [line.strip() for line in text.splitlines()
+                if line.strip() and not line.lstrip().startswith("#")]
+    if not segments:
         return "transient"
-    return fetch_segment(urllib.parse.urljoin(url, segment), headers)
+
+    results = []
+    for segment in segments[:3]:
+        result = fetch_segment(urllib.parse.urljoin(url, segment), headers)
+        if result == "active":
+            return "active"
+        results.append(result)
+    return "transient" if "transient" in results else "hard_failure"
 
 
 def check_stream(entry):
