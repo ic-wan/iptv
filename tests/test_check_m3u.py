@@ -200,12 +200,12 @@ class StreamCheckerTests(unittest.TestCase):
             state_path = os.path.join(directory, "state.json")
             with open(main_path, "w", encoding="utf-8") as handle:
                 handle.write(
-                    "#EXTM3U\\n"
-                    '#EXTINF:-1,Channel A\\nhttps://example.test/live.m3u8?token=x\\n'
-                    '#EXTINF:-1,Duplicate A\\nhttps://example.test/live.m3u8?token=x\\n'
+                    "#EXTM3U\n"
+                    '#EXTINF:-1,Channel A\nhttps://example.test/live.m3u8?token=x\n'
+                    '#EXTINF:-1,Duplicate A\nhttps://example.test/live.m3u8?token=x\n'
                 )
             with open(trash_path, "w", encoding="utf-8") as handle:
-                handle.write("#EXTM3U\\n")
+                handle.write("#EXTM3U\n")
             old_values = (check_m3u.INPUT_M3U, check_m3u.TRASH_M3U, check_m3u.STATE_FILE,
                           check_m3u.check_stream)
             try:
@@ -229,9 +229,9 @@ class StreamCheckerTests(unittest.TestCase):
             state_path = os.path.join(directory, "state.json")
             url = "https://example.test/live.m3u8?token=x"
             with open(main_path, "w", encoding="utf-8") as handle:
-                handle.write(f"#EXTM3U\\n#EXTINF:-1,Main\\n{url}\\n")
+                handle.write(f"#EXTM3U\n#EXTINF:-1,Main\n{url}\n")
             with open(trash_path, "w", encoding="utf-8") as handle:
-                handle.write(f"#EXTM3U\\n#EXTINF:-1,Archived\\n{url}\\n")
+                handle.write(f"#EXTM3U\n#EXTINF:-1,Archived\n{url}\n")
             old_values = (check_m3u.INPUT_M3U, check_m3u.TRASH_M3U, check_m3u.STATE_FILE,
                           check_m3u.check_stream)
             try:
