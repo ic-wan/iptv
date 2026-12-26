@@ -234,7 +234,7 @@ def validate_dash(url, headers, payload):
                 None,
             )
             representation_id = representation.attrib.get("id", "") if representation is not None else ""
-            resolved = re.sub(r"\\$Number(?:%0\\d+d)?\\$", number, media)
+            resolved = re.sub(r"\$Number(?:%0\d+d)?\$", number, media)
             resolved = resolved.replace("$RepresentationID$", representation_id)
             if "$" not in resolved:
                 candidates.append(urllib.parse.urljoin(base_url, resolved))
