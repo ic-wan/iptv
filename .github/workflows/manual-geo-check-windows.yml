@@ -59,6 +59,7 @@ jobs:
             $index++
             $status = 0; $ctype = ""; $verdict = "network_error"; $detail = ""
             $safeUrl = $entry.url
+            $response = $null
             try {
               $uri = [Uri]$entry.url
               $safeUrl = "$($uri.Scheme)://$($uri.Authority)$($uri.AbsolutePath)"
@@ -77,12 +78,17 @@ jobs:
                 $status = [int]$response.StatusCode
                 $ctype = [string]$response.Content.Headers.ContentType
                 $sample = ""
-                if ($response.IsSuccessStatusCode) {
+                  if ($response.IsSuccessStatusCode) {
                   $stream = $response.Content.ReadAsStreamAsync().GetAwaiter().GetResult()
                   $buffer = New-Object byte[] 4096
                   $read = $stream.ReadAsync($buffer, 0, $buffer.Length, $cts.Token).GetAwaiter().GetResult()
                   if ($read -gt 0) { $sample = [System.Text.Encoding]::UTF8.GetString($buffer, 0, $read) }
                   $stream.Dispose()
+                } else {
+                  if ($status -in 401,403,451) { $verdict = "blocked_or_auth" }
+                  elseif ($status -in 404,410) { $verdict = "not_found" }
+                  elseif ($status -ge 500) { $verdict = "server_error" }
+                  else { $verdict = "http_error" }
                 }
               } finally {
                 if ($null -ne $response) { $response.Dispose() }
@@ -90,12 +96,14 @@ jobs:
                 $client.Dispose()
                 $handler.Dispose()
               }
-              if ($ctype -match "text/html" -or $sample -match "^\s*<!doctype\s+html|^\s*<html") { $verdict = "html_interstitial" }
-              elseif ($ctype -match "json" -or $sample -match "^\s*[\{\[]") { $verdict = "json_response" }
-              elseif ($ctype -match "mpegurl" -or $sample -match "^\s*#EXTM3U") { $verdict = "hls_manifest" }
-              elseif ($ctype -match "dash\+xml" -or $sample -match "<MPD(?:\s|>)") { $verdict = "dash_manifest" }
-              elseif ($ctype -match "^(video|audio)/") { $verdict = "media_response" }
-              else { $verdict = "ambiguous_2xx" }
+              if ($response -and $response.IsSuccessStatusCode) {
+                if ($ctype -match "text/html" -or $sample -match "^\s*<!doctype\s+html|^\s*<html") { $verdict = "html_interstitial" }
+                elseif ($ctype -match "json" -or $sample -match "^\s*[\{\[]") { $verdict = "json_response" }
+                elseif ($ctype -match "mpegurl" -or $sample -match "^\s*#EXTM3U") { $verdict = "hls_manifest" }
+                elseif ($ctype -match "dash\+xml" -or $sample -match "<MPD(?:\s|>)") { $verdict = "dash_manifest" }
+                elseif ($ctype -match "^(video|audio)/") { $verdict = "media_response" }
+                else { $verdict = "ambiguous_2xx" }
+              }
             } catch {
               $detail = $_.Exception.Message
               if ($_.Exception.Response) {
