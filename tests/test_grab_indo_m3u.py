@@ -180,5 +180,69 @@ class IndonesianGrabberTests(unittest.TestCase):
         updated = grab_indo_m3u.set_existing_local_group(entry, [])
         self.assertNotIn('group-title="Geo-Lock"', updated[0])
 
+    def test_complete_youtube_refresh_replaces_old_entries(self):
+        old = [[
+            '#EXTINF:-1 group-title="Youtube",Old',
+            "https://example.test/old.m3u8",
+        ], ["#EXTINF:-1 group-title=\"News\",News", "https://example.test/news.m3u8"]]
+        fresh = [[
+            '#EXTINF:-1 group-title="Youtube",Fresh',
+            "https://example.test/fresh.m3u8",
+        ]]
+        result, mode = grab_indo_m3u.merge_youtube_entries(
+            old, fresh, {"ok": 2, "failed": 0, "expanded": 2}
+        )
+        urls = [grab_indo_m3u.get_url(entry) for entry in result]
+        self.assertEqual(mode, "complete_replace:1")
+        self.assertNotIn("https://example.test/old.m3u8", urls)
+        self.assertIn("https://example.test/fresh.m3u8", urls)
+        self.assertIn("https://example.test/news.m3u8", urls)
+
+    def test_partial_youtube_refresh_preserves_old_and_adds_new(self):
+        old = [[
+            '#EXTINF:-1 group-title="Youtube",Known Good',
+            "https://example.test/known.m3u8",
+        ]]
+        fresh = [[
+            '#EXTINF:-1 group-title="Youtube",Fresh',
+            "https://example.test/fresh.m3u8",
+        ]]
+        result, mode = grab_indo_m3u.merge_youtube_entries(
+            old, fresh, {"ok": 1, "failed": 2, "expanded": 3}
+        )
+        urls = [grab_indo_m3u.get_url(entry) for entry in result]
+        self.assertEqual(mode, "partial_preserve:1")
+        self.assertIn("https://example.test/known.m3u8", urls)
+        self.assertIn("https://example.test/fresh.m3u8", urls)
+
+    def test_partial_youtube_refresh_deduplicates_existing_url(self):
+        old = [[
+            '#EXTINF:-1 group-title="Youtube",Existing',
+            "https://example.test/same.m3u8",
+        ]]
+        fresh = [[
+            '#EXTINF:-1 group-title="Youtube",Duplicate',
+            "https://example.test/same.m3u8",
+        ]]
+        result, mode = grab_indo_m3u.merge_youtube_entries(
+            old, fresh, {"ok": 1, "failed": 1, "expanded": 2}
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(mode, "partial_preserve:0")
+
+    def test_missing_or_failed_youtube_status_never_deletes_old_entries(self):
+        old = [[
+            '#EXTINF:-1 group-title="Youtube",Known Good',
+            "https://example.test/known.m3u8",
+        ]]
+        fresh = [[
+            '#EXTINF:-1 group-title="Youtube",Fresh',
+            "https://example.test/fresh.m3u8",
+        ]]
+        for status in (None, {"ok": 0, "failed": 3, "expanded": 3}):
+            with self.subTest(status=status):
+                result, _ = grab_indo_m3u.merge_youtube_entries(old, fresh, status)
+                self.assertEqual(result, old)
+
 if __name__ == "__main__":
     unittest.main()
