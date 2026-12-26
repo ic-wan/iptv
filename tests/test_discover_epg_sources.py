@@ -61,6 +61,12 @@ class EPGSourceDiscoveryTests(unittest.TestCase):
                 result,
             )
 
+    def test_merge_preserves_existing_sources_before_new_sources(self):
+        merged = discover_epg_sources.merge_sources(
+            ["old-b", "old-a", "old-b"], {"new-a", "new-b"}, 3
+        )
+        self.assertEqual(merged, ["old-b", "old-a", "new-a"])
+
     def test_rejects_foreign_xmltv(self):
         xml = b'''<tv>
           <channel id="BBC.uk"><display-name>BBC One</display-name></channel>
