@@ -259,6 +259,20 @@ def set_existing_local_group(entry, keywords):
     return entry
 
 
+def load_youtube_entries(path="youtube.m3u8"):
+    """Load generated YouTube playlist entries as a dedicated group."""
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8-sig") as handle:
+        entries = parse_entries(handle.read())
+    result = []
+    for entry in entries:
+        if get_url(entry):
+            entry[0] = set_group(entry[0], "Youtube")
+            result.append(entry)
+    return result
+
+
 def grab_and_merge_indo_channels():
     keywords = load_keywords(KEYWORD_FILE)
     blacklist = load_blacklist(BLACKLIST_FILE)
@@ -279,9 +293,14 @@ def grab_and_merge_indo_channels():
     else:
         header[0] = M3U_HEADER
 
-    # Reclassify only existing local groups; all other groups, including YouTube,
-    # retain their original metadata and stream URLs.
+    # Reclassify local/foreign legacy entries but leave dedicated YouTube groups
+    # untouched until they are refreshed from the grabber output.
     existing = [set_existing_local_group(entry, keywords) for entry in existing]
+    # Replace stale generated YouTube entries with the current output.
+    existing = [entry for entry in existing
+                if attributes(entry[0]).get("group-title", "").casefold()
+                not in {"youtube", "youtube music"}]
+    existing.extend(load_youtube_entries())
     seen = {canonical_url(url) for entry in existing if (url := get_url(entry))}
     added = rejected = blacklisted = duplicates = 0
 
