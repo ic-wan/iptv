@@ -197,13 +197,13 @@ def has_indonesia_marker(extinf, name, keywords):
     country = attrs.get("tvg-country", "").strip().casefold()
     tvg_id = attrs.get("tvg-id", "").strip().casefold()
     group = attrs.get("group-title", "").strip().casefold()
-    if country in {"id", "ind", "indonesia"}:
-        return True
     # A recognized non-Indonesian country suffix is stronger evidence than a
     # misleading country=ID attribute from a third-party playlist.
     country_suffix = re.search(r"\.([a-z]{2})(?:@[^.]*)?$", tvg_id)
     if country_suffix and country_suffix.group(1) != "id":
         return False
+    if country in {"id", "ind", "indonesia"}:
+        return True
     # XMLTV IDs conventionally end in .id, optionally followed by @quality/region.
     if re.search(r"(?:^|[.@])id(?:@[^.]*)?$", tvg_id):
         return True
