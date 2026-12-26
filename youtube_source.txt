@@ -1,10 +1,3 @@
-## Format: Channel Name || Channel ID || Category
-## One source per block. Playlist, channel/live, video and direct HLS URLs are supported.
-YouTube Playlist || youtube.playlist || Youtube
 https://youtube.com/playlist?list=PL6g16jSLeFnl_RyFwvc2gQU9YhGXgTxUk&si=0n4p4eusRiU2qAQw
-
-YouTube Live || youtube.wdGZBRAwW74 || Youtube
 https://youtu.be/wdGZBRAwW74?si=cWMspHotG_yEJbhI
-
-YouTube Live || youtube.H1W2UddURXI || Youtube
 https://www.youtube.com/watch?v=H1W2UddURXI
