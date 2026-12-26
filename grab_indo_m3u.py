@@ -54,7 +54,9 @@ KNOWN_FOREIGN_NAMES = {
     "anadolu net tv", "aathavan tv", "binh thuan tv",
     "clan internacional americas", "hmong star tv", "hyder tv",
     "kordia tv", "la 2", "omid e iran tv", "peer tv sudtirol",
-    "slager tv", "tv5 monde", "tve internacional america",
+    "slager tv", "animal planet", "bbc lifestyle", "cnbc", "cnn", "tlc hd",
+    "fashion tv", "knowledge", "jordan sport", "teledeporte", "xtrem sports",
+    "warner tv", "warner tv asia", "tv5 monde", "tve internacional america",
     "tve star", "tve star hd", "atv turkiye",
     "Хузур ТВ".casefold(),
 }
