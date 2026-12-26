@@ -116,7 +116,7 @@ jobs:
           for programme in programmes:
               try:
                   raw_stop = programme.get("stop", "").strip()
-                  match = re.fullmatch(r"(\\d{14})(?:\\s*([+-])(\\d{2})(\\d{2}))?", raw_stop)
+                  match = re.fullmatch(r"(\d{14})(?:\s*([+-])(\d{2})(\d{2}))?", raw_stop)
                   if not match:
                       raise ValueError("format timestamp tidak dikenal")
                   stop = datetime.strptime(match.group(1), "%Y%m%d%H%M%S")
