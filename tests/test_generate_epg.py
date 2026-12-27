@@ -29,6 +29,14 @@ class EPGFilteringTests(unittest.TestCase):
         )
         self.assertFalse(generate_epg.is_usable_programme(programme, now))
 
+    def test_schedule_ending_within_five_minutes_is_not_usable(self):
+        now = datetime(2026, 12, 26, 12, 0, tzinfo=timezone.utc)
+        programme = ET.fromstring(
+            '<programme start="20261226110000 +0000" '
+            'stop="20261226120300 +0000"><title>Berita</title></programme>'
+        )
+        self.assertFalse(generate_epg.is_usable_programme(programme, now))
+
     def test_future_schedule_is_usable(self):
         now = datetime(2026, 12, 26, 12, 0, tzinfo=timezone.utc)
         programme = ET.fromstring(
