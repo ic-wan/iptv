@@ -50,7 +50,7 @@ jobs:
       - name: Validate candidate and update dedicated playlist
         id: validate
         env:
-          GRABBER_EXIT_CODE: ${{ steps.extract.outputs.grabber_exit_code }}
+          GRABBER_EXIT_CODE: \${{ steps.extract.outputs.grabber_exit_code }}
         run: |
           python - <<'PY'
           import json
@@ -59,9 +59,8 @@ jobs:
           from datetime import datetime, timezone
           from pathlib import Path
 
-          log_path = Path("youtube-grabber.log")
-          log = log_path.read_text(encoding="utf-8", errors="replace")
-          matches = re.findall(r"^\\[SUMMARY\\] (\\{.*\\})$", log, re.MULTILINE)
+          log = Path("youtube-grabber.log").read_text(encoding="utf-8", errors="replace")
+          matches = re.findall(r"^\[SUMMARY\] (\{.*\})$", log, re.MULTILINE)
           if not matches:
               raise SystemExit("Ringkasan YouTube Grabber tidak ditemukan.")
           status = json.loads(matches[-1])
@@ -93,7 +92,7 @@ jobs:
           exit_code = int(os.environ["GRABBER_EXIT_CODE"])
           passed = bool(entries) and (exit_code == 0 or status["ok"] > 0)
           if passed:
-              Path("youtube.m3u8").write_text(candidate.rstrip() + "\\n", encoding="utf-8")
+              Path("youtube.m3u8").write_text(candidate.rstrip() + "\n", encoding="utf-8")
               outcome = "updated"
               message = "Playlist YouTube diperbarui dengan hasil ekstraksi valid."
           else:
@@ -108,20 +107,20 @@ jobs:
               "tested_at": datetime.now(timezone.utc).isoformat(),
           }
           Path("youtube-grabber-status.json").write_text(
-              json.dumps(report, indent=2, sort_keys=True) + "\\n",
+              json.dumps(report, indent=2, sort_keys=True) + "\n",
               encoding="utf-8",
           )
           print(message)
           print(json.dumps(report, indent=2, sort_keys=True))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"passed={'true' if passed else 'false'}\\n")
+              output.write(f"passed={'true' if passed else 'false'}\n")
           PY
 
       - name: Upload standalone diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: youtube-grabber-standalone-${{ github.run_id }}
+          name: youtube-grabber-standalone-\${{ github.run_id }}
           path: |
             youtube-grabber.log
             youtube-candidate.m3u8
