@@ -1,0 +1,12 @@
+{
+  "candidate_entries": 0,
+  "expanded": 32,
+  "failed": 32,
+  "grabber_exit_code": 1,
+  "ok": 0,
+  "playlist_action": "preserved",
+  "tested_at": "2026-12-27T23:31:32.107883+00:00",
+  "truncated": 1,
+  "youtube_ok": 0,
+  "youtube_sources": 3
+}
