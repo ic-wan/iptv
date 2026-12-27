@@ -461,6 +461,7 @@ def grab_and_merge_indo_channels():
 
     existing, removed_duplicates = deduplicate_entries(existing)
 
+    with open(OUTPUT_M3U, "w", encoding="utf-8") as handle:
         handle.write("\n".join(header) + "\n")
         for entry in existing:
             handle.write("\n".join(entry) + "\n")
