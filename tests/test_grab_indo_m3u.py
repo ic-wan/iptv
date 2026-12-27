@@ -4,6 +4,21 @@ import grab_indo_m3u
 
 
 class IndonesianGrabberTests(unittest.TestCase):
+    def test_duplicate_stream_urls_keep_only_first_entry(self):
+        entries = [
+            ['#EXTINF:-1 group-title="Lokal",Channel One', 'https://EXAMPLE.test/live.m3u8#first'],
+            ['#EXTINF:-1 group-title="Lokal",Channel One HD', 'https://example.test/live.m3u8#second'],
+            ['#EXTINF:-1 group-title="News",Other Channel', 'https://example.test/other.m3u8'],
+        ]
+        result, removed = grab_indo_m3u.deduplicate_entries(entries)
+        self.assertEqual(removed, 1)
+        self.assertEqual(len(result), 2)
+        self.assertEqual(grab_indo_m3u.channel_name(result[0][0]), "Channel One")
+        self.assertEqual(
+            [grab_indo_m3u.get_url(entry) for entry in result],
+            ['https://EXAMPLE.test/live.m3u8#first', 'https://example.test/other.m3u8'],
+        )
+
     def test_country_id_tvg_id_is_indonesian(self):
         self.assertTrue(grab_indo_m3u.has_indonesia_marker(
             '#EXTINF:-1 tvg-id="Example.id@HD",Example Channel',
