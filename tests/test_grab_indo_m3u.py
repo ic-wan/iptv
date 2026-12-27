@@ -280,6 +280,30 @@ class IndonesianGrabberTests(unittest.TestCase):
             "https://example.test/fallback.m3u8",
         )
 
+    def test_unplayable_legacy_youtube_fallbacks_are_removed_even_on_failed_refresh(self):
+        old = [
+            [
+                '#EXTINF:-1 tvg-id="tvone" tvg-name="Tvone2 live" group-title="Youtube",Tvone2 live',
+                "https://example.test/tvone.m3u8",
+            ],
+            [
+                '#EXTINF:-1 tvg-id="metrotv" tvg-name="metroTv live" group-title="Youtube",metroTv live',
+                "https://example.test/metrotv.m3u8",
+            ],
+            [
+                '#EXTINF:-1 group-title="Youtube",Other known channel',
+                "https://example.test/other.m3u8",
+            ],
+        ]
+        result, mode = grab_indo_m3u.merge_youtube_entries(
+            old, [], {"ok": 0, "failed": 3, "expanded": 3, "truncated": 0}
+        )
+        self.assertEqual(mode, "no_success")
+        names = [grab_indo_m3u.channel_name(entry[0]).casefold() for entry in result]
+        self.assertNotIn("tvone2 live", names)
+        self.assertNotIn("metrotv live", names)
+        self.assertIn("other known channel", names)
+
     def test_missing_or_failed_youtube_status_never_deletes_old_entries(self):
         old = [[
             '#EXTINF:-1 group-title="Youtube",Known Good',
