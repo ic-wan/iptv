@@ -4,6 +4,59 @@ import grab_indo_m3u
 
 
 class IndonesianGrabberTests(unittest.TestCase):
+    def test_official_domain_allowlist_matches_exact_host_and_subdomains(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "official.txt"
+            path.write_text(
+                "# verified domains only\\n"
+                "tvri.go.id\\n"
+                "cdn.broadcaster.example\\n",
+                encoding="utf-8",
+            )
+            domains = grab_indo_m3u.load_official_stream_domains(str(path))
+        self.assertEqual(domains, {"tvri.go.id", "cdn.broadcaster.example"})
+        self.assertEqual(
+            grab_indo_m3u.stream_provider_priority(
+                ["#EXTINF:-1,TVRI", "https://live.tvri.go.id/channel/index.m3u8"],
+                domains,
+            ),
+            0,
+        )
+        self.assertEqual(
+            grab_indo_m3u.stream_provider_priority(
+                ["#EXTINF:-1,TVRI", "https://tvri.go.id.evil.example/live.m3u8"],
+                domains,
+            ),
+            1,
+        )
+
+    def test_verified_official_variant_is_ordered_before_public_fallback(self):
+        entries = [
+            ["#EXTINF:-1,Channel A", "https://community.example/channel-a.m3u8"],
+            ["#EXTINF:-1,Channel B", "https://community.example/channel-b.m3u8"],
+            ["#EXTINF:-1,Channel A", "https://live.broadcaster.example/channel-a.m3u8"],
+        ]
+        result = grab_indo_m3u.prioritize_provider_entries(
+            entries, {"broadcaster.example"}
+        )
+        self.assertEqual(
+            [grab_indo_m3u.get_url(entry) for entry in result],
+            [
+                "https://live.broadcaster.example/channel-a.m3u8",
+                "https://community.example/channel-a.m3u8",
+                "https://community.example/channel-b.m3u8",
+            ],
+        )
+
+    def test_unlisted_domains_remain_public_fallback(self):
+        entry = ["#EXTINF:-1,Unlisted", "https://unknown.example/live.m3u8"]
+        self.assertEqual(
+            grab_indo_m3u.stream_provider_priority(entry, set()),
+            1,
+        )
+
     def test_duplicate_stream_urls_keep_only_first_entry(self):
         entries = [
             ['#EXTINF:-1 group-title="Lokal",Channel One', 'https://EXAMPLE.test/live.m3u8#first'],
