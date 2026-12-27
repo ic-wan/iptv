@@ -471,7 +471,8 @@ def grab_and_merge_indo_channels():
     print(f"Channel baru ditambah   : {added}")
     print(f"Kandidat bukan Indonesia : {rejected}")
     print(f"Blacklist               : {blacklisted}")
-    print(f"Duplikat sumber baru    : {duplicates}")\n    print(f"Duplikat URL dibuang    : {removed_duplicates}")
+    print(f"Duplikat sumber baru    : {duplicates}")
+    print(f"Duplikat URL dibuang    : {removed_duplicates}")
     print(f"Total channel            : {len(existing)}")
 
 
