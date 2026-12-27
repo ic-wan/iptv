@@ -324,13 +324,6 @@ def merge_youtube_entries(existing, generated, status):
         if attributes(entry[0]).get("group-title", "").casefold()
         in {"youtube", "youtube music"}
     ]
-    # Retire two known-bad legacy HLS fallbacks; they are not configured in
-    # youtube_source.txt and were confirmed unplayable.
-    retired_legacy = {"tvone2 live", "metrotv live"}
-    def is_retired_legacy(entry):
-        name = channel_name(entry[0]).casefold().strip()
-        return name in retired_legacy
-
     retired_legacy = {"tvone2 live", "metrotv live"}
 
     def is_retired_legacy(entry):
