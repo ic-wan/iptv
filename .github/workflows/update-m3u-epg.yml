@@ -40,8 +40,7 @@ jobs:
         run: |
           if [ -f youtube_source.txt ] && grep -Ev '^[[:space:]]*(#|$)' youtube_source.txt | grep -q .; then
             git clone --depth 1 --branch main https://github.com/ic-wan/YouTubeToM3U8.git /tmp/YouTubeToM3U8
-            printf '\n' >> /tmp/YouTubeToM3U8/youtubeLink.txt
-            cat youtube_source.txt >> /tmp/YouTubeToM3U8/youtubeLink.txt
+            cp "$GITHUB_WORKSPACE/youtube_source.txt" /tmp/YouTubeToM3U8/youtubeLink.txt
             cd /tmp/YouTubeToM3U8
             python -m pip install --upgrade pip
             pip install -r requirements.txt
