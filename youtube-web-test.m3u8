@@ -1,0 +1,7 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="youtube.playlist.test" tvg-name="YouTube Playlist Test" group-title="Youtube Web Test",YouTube Playlist Test
+https://www.youtube.com/playlist?list=PL6g16jSLeFnl_RyFwvc2gQU9YhGXgTxUk&si=0n4p4eusRiU2qAQw
+#EXTINF:-1 tvg-id="youtube.wdGZBRAwW74" tvg-name="YouTube Video Test 1" group-title="Youtube Web Test",YouTube Video Test 1
+https://www.youtube.com/watch?v=wdGZBRAwW74
+#EXTINF:-1 tvg-id="youtube.H1W2UddURXI" tvg-name="YouTube Video Test 2" group-title="Youtube Web Test",YouTube Video Test 2
+https://www.youtube.com/watch?v=H1W2UddURXI
