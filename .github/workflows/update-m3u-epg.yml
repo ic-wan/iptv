@@ -101,6 +101,18 @@ jobs:
             printf '#EXTM3U\n' > youtube.m3u8
           fi
 
+      - name: Upload YouTube diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-diagnostics-${{ github.run_id }}
+          path: |
+            youtube-grabber.log
+            youtube-grabber-status.json
+            youtube.m3u8
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: 2. Run Grabber Script
         run: python grab_indo_m3u.py
 
