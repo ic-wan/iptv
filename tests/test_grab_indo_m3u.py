@@ -10,9 +10,9 @@ class IndonesianGrabberTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "official.txt"
             path.write_text(
-                "# verified domains only\\n"
-                "tvri.go.id\\n"
-                "cdn.broadcaster.example\\n",
+                "# verified domains only\n"
+                "tvri.go.id\n"
+                "cdn.broadcaster.example\n",
                 encoding="utf-8",
             )
             domains = grab_indo_m3u.load_official_stream_domains(str(path))
