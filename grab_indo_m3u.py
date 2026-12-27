@@ -150,6 +150,25 @@ def canonical_url(url):
         return url.strip()
 
 
+def deduplicate_entries(entries):
+    """Keep the first channel entry for each canonical stream URL."""
+    result = []
+    seen = set()
+    removed = 0
+    for entry in entries:
+        url = get_url(entry)
+        if not url:
+            result.append(entry)
+            continue
+        key = canonical_url(url)
+        if key in seen:
+            removed += 1
+            continue
+        seen.add(key)
+        result.append(entry)
+    return result, removed
+
+
 def parse_entries(text):
     entries = []
     current = None
@@ -440,7 +459,7 @@ def grab_and_merge_indo_channels():
             existing.append(entry)
             added += 1
 
-    with open(OUTPUT_M3U, "w", encoding="utf-8") as handle:
+    existing, removed_duplicates = deduplicate_entries(existing)\n\n    with open(OUTPUT_M3U, "w", encoding="utf-8") as handle:
         handle.write("\n".join(header) + "\n")
         for entry in existing:
             handle.write("\n".join(entry) + "\n")
@@ -450,7 +469,7 @@ def grab_and_merge_indo_channels():
     print(f"Channel baru ditambah   : {added}")
     print(f"Kandidat bukan Indonesia : {rejected}")
     print(f"Blacklist               : {blacklisted}")
-    print(f"Duplikat                : {duplicates}")
+    print(f"Duplikat sumber baru    : {duplicates}")\n    print(f"Duplikat URL dibuang    : {removed_duplicates}")
     print(f"Total channel            : {len(existing)}")
 
 
