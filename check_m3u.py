@@ -3,6 +3,7 @@
 
 import json
 import hashlib
+import http.client
 import os
 import re
 import time
@@ -289,7 +290,7 @@ def check_stream(entry):
         return "active" if looks_like_media(payload, content_type) else "transient"
     except urllib.error.HTTPError as exc:
         return classify_http_error(exc.code)
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError, http.client.HTTPException):
         return "transient"
 def load_state():
     try:
