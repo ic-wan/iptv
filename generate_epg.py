@@ -9,7 +9,7 @@ import tempfile
 import urllib.request
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from difflib import SequenceMatcher
 
 M3U_FILE = "ich-iptv.m3u"
@@ -104,7 +104,7 @@ def is_usable_programme(programme, now):
     stop = parse_xmltv_time(programme.get("stop"))
     has_title = any((node.text or "").strip()
                     for node in programme.findall("title"))
-    return bool(start and stop and stop > start and stop > now and has_title)
+    return bool(start and stop and stop > start and stop > now + timedelta(minutes=5) and has_title)
 
 def map_source_channels(source_channels, m3u_channels):
     """Exact tvg-id first; exact normalized name next; conservative unique fuzzy last."""
