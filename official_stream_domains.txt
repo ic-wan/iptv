@@ -1,0 +1,5 @@
+# Verified broadcaster/CDN hostnames only.
+# One hostname per line. Exact host and its subdomains are treated as official.
+# Do not add playlist aggregators, community mirrors, URL shorteners, or unverified hosts.
+# All hosts not listed here remain available as public fallback sources.
+# Example format only (not enabled): broadcaster.example
