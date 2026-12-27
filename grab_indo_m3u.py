@@ -320,7 +320,9 @@ def merge_youtube_entries(existing, generated, status):
     ok, failed, expanded, truncated = (status[key] for key in required)
     if ok <= 0:
         return existing, "no_success"
-    if ok + failed > expanded:
+    # `failed` also counts source-level playlist expansion failures, which do not
+    # increment `expanded`; only successful entries may not exceed expanded items.
+    if ok > expanded:
         return existing, "status_inconsistent"
     # Only an actual playlist that reaches yt-dlp's expansion cap is
     # incomplete. A large list of independent video URLs is still complete.
