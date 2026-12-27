@@ -300,12 +300,28 @@ def merge_youtube_entries(existing, generated, status):
     Complete runs replace stale entries. Partial runs preserve known-good entries
     and append fresh URLs; missing/invalid status is non-destructive.
     """
-    old_youtube = [
+    youtube_group_entries = [
         entry for entry in existing
         if attributes(entry[0]).get("group-title", "").casefold()
         in {"youtube", "youtube music"}
     ]
-    non_youtube = [entry for entry in existing if entry not in old_youtube]
+    # Retire two known-bad legacy HLS fallbacks; they are not configured in
+    # youtube_source.txt and were confirmed unplayable.
+    retired_legacy = {"tvone2 live", "metrotv live"}
+    def is_retired_legacy(entry):
+        name = channel_name(entry[0]).casefold().strip()
+        return name in retired_legacy
+
+    old_youtube = [
+        entry for entry in youtube_group_entries if not is_retired_legacy(entry)
+    ]
+    retired_entries = [
+        entry for entry in youtube_group_entries if is_retired_legacy(entry)
+    ]
+    non_youtube = [
+        entry for entry in existing
+        if entry not in youtube_group_entries or entry in retired_entries
+    ]
     if not isinstance(status, dict):
         return existing, "status_missing"
     required = ("ok", "failed", "expanded", "truncated")
