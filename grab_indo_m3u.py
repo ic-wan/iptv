@@ -312,16 +312,24 @@ def merge_youtube_entries(existing, generated, status):
         name = channel_name(entry[0]).casefold().strip()
         return name in retired_legacy
 
+    retired_legacy = {"tvone2 live", "metrotv live"}
+
+    def is_retired_legacy(entry):
+        if attributes(entry[0]).get("group-title", "").casefold() not in {
+            "youtube", "youtube music"
+        }:
+            return False
+        return channel_name(entry[0]).casefold().strip() in retired_legacy
+
+    # Always purge these two confirmed-unplayable legacy fallback entries,
+    # even when the current YouTube extraction is partial or completely fails.
+    existing = [entry for entry in existing if not is_retired_legacy(entry)]
     old_youtube = [
-        entry for entry in youtube_group_entries if not is_retired_legacy(entry)
-    ]
-    retired_entries = [
-        entry for entry in youtube_group_entries if is_retired_legacy(entry)
-    ]
-    non_youtube = [
         entry for entry in existing
-        if entry not in youtube_group_entries or entry in retired_entries
+        if attributes(entry[0]).get("group-title", "").casefold()
+        in {"youtube", "youtube music"}
     ]
+    non_youtube = [entry for entry in existing if entry not in old_youtube]
     if not isinstance(status, dict):
         return existing, "status_missing"
     required = ("ok", "failed", "expanded", "truncated")
