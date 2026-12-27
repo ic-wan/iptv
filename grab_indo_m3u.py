@@ -11,6 +11,7 @@ KEYWORD_FILE = "keyword.txt"
 BLACKLIST_FILE = "blacklist_program.txt"
 OUTPUT_M3U = "ich-iptv.m3u"
 GEO_LOCK_FILE = "geo_lock.txt"
+OFFICIAL_DOMAINS_FILE = "official_stream_domains.txt"
 M3U_HEADER = '#EXTM3U url-tvg="https://raw.githubusercontent.com/ic-wan/iptv/main/epg-ich.xml.gz"'
 
 # Only major national broadcasters belong in [Lokal].
@@ -148,6 +149,51 @@ def canonical_url(url):
                            parsed.path, parsed.query, ""))
     except Exception:
         return url.strip()
+
+
+def load_official_stream_domains(path=OFFICIAL_DOMAINS_FILE):
+    """Load verified broadcaster/CDN hostnames; never infer official status."""
+    domains = set()
+    for value in load_lines(path):
+        host = value.casefold().strip().strip(".")
+        if host and "/" not in host and ":" not in host and " " not in host:
+            domains.add(host)
+    return domains
+
+
+def stream_provider_priority(entry, official_domains):
+    """Official allowlisted hosts rank first; every other host remains fallback."""
+    url = get_url(entry)
+    try:
+        host = (urlsplit(url).hostname or "").casefold().strip(".")
+    except (TypeError, ValueError):
+        host = ""
+    if host and any(
+        host == domain or host.endswith("." + domain)
+        for domain in official_domains
+    ):
+        return 0
+    return 1
+
+
+def prioritize_provider_entries(entries, official_domains):
+    """Stable-sort variants of the same channel: verified official before fallback."""
+    grouped = {}
+    order = []
+    for entry in entries:
+        key = normalize_name(channel_name(entry[0]))
+        if key not in grouped:
+            grouped[key] = []
+            order.append(key)
+        grouped[key].append(entry)
+
+    result = []
+    for key in order:
+        result.extend(sorted(
+            grouped[key],
+            key=lambda entry: stream_provider_priority(entry, official_domains),
+        ))
+    return result
 
 
 def deduplicate_entries(entries):
@@ -396,6 +442,7 @@ def grab_and_merge_indo_channels():
     keywords = load_keywords(KEYWORD_FILE)
     blacklist = load_blacklist(BLACKLIST_FILE)
     geo_lock_entries = load_geo_lock_entries()
+    official_domains = load_official_stream_domains()
     sources = load_sources(SOURCE_FILE)
     if not sources:
         raise RuntimeError("Tidak ada sumber M3U yang terkonfigurasi.")
@@ -453,6 +500,11 @@ def grab_and_merge_indo_channels():
             added += 1
 
     existing, removed_duplicates = deduplicate_entries(existing)
+    existing = prioritize_provider_entries(existing, official_domains)
+    official_count = sum(
+        stream_provider_priority(entry, official_domains) == 0 for entry in existing
+    )
+    fallback_count = len(existing) - official_count
 
     with open(OUTPUT_M3U, "w", encoding="utf-8") as handle:
         handle.write("\n".join(header) + "\n")
@@ -466,6 +518,8 @@ def grab_and_merge_indo_channels():
     print(f"Blacklist               : {blacklisted}")
     print(f"Duplikat sumber baru    : {duplicates}")
     print(f"Duplikat URL dibuang    : {removed_duplicates}")
+    print(f"Stream domain resmi     : {official_count}")
+    print(f"Stream fallback publik  : {fallback_count}")
     print(f"Total channel            : {len(existing)}")
 
 
