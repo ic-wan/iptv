@@ -265,6 +265,21 @@ class IndonesianGrabberTests(unittest.TestCase):
         self.assertEqual(len(result), 1)
         self.assertEqual(mode, "partial_preserve:0")
 
+    def test_source_level_youtube_failures_do_not_discard_valid_hls_fallback(self):
+        fresh = [[
+            '#EXTINF:-1 group-title="Youtube",Known HLS fallback',
+            "https://example.test/fallback.m3u8",
+        ]]
+        result, mode = grab_indo_m3u.merge_youtube_entries(
+            [], fresh, {"ok": 1, "failed": 3, "expanded": 1, "truncated": 0}
+        )
+        self.assertEqual(mode, "partial_preserve:1")
+        self.assertEqual(len(result), 1)
+        self.assertEqual(
+            grab_indo_m3u.get_url(result[0]),
+            "https://example.test/fallback.m3u8",
+        )
+
     def test_missing_or_failed_youtube_status_never_deletes_old_entries(self):
         old = [[
             '#EXTINF:-1 group-title="Youtube",Known Good',
