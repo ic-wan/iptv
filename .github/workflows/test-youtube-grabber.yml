@@ -1,0 +1,143 @@
+name: Test YouTube Grabber (Standalone)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: youtube-grabber-standalone
+  cancel-in-progress: false
+
+jobs:
+  test-youtube:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout IPTV repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare YouTube Grabber
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -s youtube_source.txt ] || ! grep -Ev '^[[:space:]]*(#|$)' youtube_source.txt | grep -q .; then
+            echo "youtube_source.txt tidak memiliki sumber aktif."
+            exit 1
+          fi
+          git clone --depth 1 --branch main https://github.com/ic-wan/YouTubeToM3U8.git /tmp/YouTubeToM3U8
+          cp "$GITHUB_WORKSPACE/youtube_source.txt" /tmp/YouTubeToM3U8/youtubeLink.txt
+          python -m pip install --upgrade pip
+          pip install -r /tmp/YouTubeToM3U8/requirements.txt
+
+      - name: Run standalone YouTube extraction
+        id: extract
+        shell: bash
+        run: |
+          set +e
+          cd /tmp/YouTubeToM3U8
+          python YouTubeLinkGrabber.py > "$GITHUB_WORKSPACE/youtube-candidate.m3u8" 2> "$GITHUB_WORKSPACE/youtube-grabber.log"
+          grabber_exit_code=$?
+          cd "$GITHUB_WORKSPACE"
+          set -e
+          echo "grabber_exit_code=$grabber_exit_code" >> "$GITHUB_OUTPUT"
+
+      - name: Validate candidate and update dedicated playlist
+        id: validate
+        env:
+          GRABBER_EXIT_CODE: ${{ steps.extract.outputs.grabber_exit_code }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          log_path = Path("youtube-grabber.log")
+          log = log_path.read_text(encoding="utf-8", errors="replace")
+          matches = re.findall(r"^\\[SUMMARY\\] (\\{.*\\})$", log, re.MULTILINE)
+          if not matches:
+              raise SystemExit("Ringkasan YouTube Grabber tidak ditemukan.")
+          status = json.loads(matches[-1])
+          required = ("ok", "failed", "expanded", "truncated")
+          if any(
+              key not in status or isinstance(status[key], bool)
+              or not isinstance(status[key], int) or status[key] < 0
+              for key in required
+          ):
+              raise SystemExit(f"Ringkasan tidak valid: {status}")
+
+          candidate = Path("youtube-candidate.m3u8").read_text(
+              encoding="utf-8", errors="replace"
+          )
+          lines = [line.strip() for line in candidate.splitlines()]
+          if not lines or lines[0] != "#EXTM3U":
+              raise SystemExit("Header playlist kandidat tidak valid.")
+          entries = []
+          for i, line in enumerate(lines):
+              if line.startswith("#EXTINF:"):
+                  if i + 1 >= len(lines) or not lines[i + 1] or lines[i + 1].startswith("#"):
+                      raise SystemExit("Ada EXTINF tanpa URL stream.")
+                  entries.append(lines[i + 1])
+          if len(entries) != status["ok"]:
+              raise SystemExit(
+                  f"Jumlah EXTINF ({len(entries)}) tidak cocok dengan status ok ({status['ok']})."
+              )
+
+          exit_code = int(os.environ["GRABBER_EXIT_CODE"])
+          passed = bool(entries) and (exit_code == 0 or status["ok"] > 0)
+          if passed:
+              Path("youtube.m3u8").write_text(candidate.rstrip() + "\\n", encoding="utf-8")
+              outcome = "updated"
+              message = "Playlist YouTube diperbarui dengan hasil ekstraksi valid."
+          else:
+              outcome = "preserved"
+              message = "Tidak ada stream valid; youtube.m3u8 lama dipertahankan."
+
+          report = {
+              **status,
+              "grabber_exit_code": exit_code,
+              "candidate_entries": len(entries),
+              "playlist_action": outcome,
+              "tested_at": datetime.now(timezone.utc).isoformat(),
+          }
+          Path("youtube-grabber-status.json").write_text(
+              json.dumps(report, indent=2, sort_keys=True) + "\\n",
+              encoding="utf-8",
+          )
+          print(message)
+          print(json.dumps(report, indent=2, sort_keys=True))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"passed={'true' if passed else 'false'}\\n")
+          PY
+
+      - name: Upload standalone diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-grabber-standalone-${{ github.run_id }}
+          path: |
+            youtube-grabber.log
+            youtube-candidate.m3u8
+            youtube-grabber-status.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Commit dedicated YouTube playlist and test report
+        if: always() && steps.validate.outcome == 'success'
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Test YouTube Grabber: update dedicated playlist"
+          file_pattern: youtube.m3u8 youtube-grabber-status.json
+
+      - name: Fail workflow when extraction produced no playable streams
+        if: steps.validate.outputs.passed != 'true'
+        run: |
+          echo "YouTube Grabber belum menghasilkan stream valid. Playlist lama tidak ditimpa."
+          exit 1
