@@ -1,5 +1,8 @@
 # Verified broadcaster/CDN hostnames only.
-# One hostname per line. Exact host and its subdomains are treated as official.
-# Do not add playlist aggregators, community mirrors, URL shorteners, or unverified hosts.
-# All hosts not listed here remain available as public fallback sources.
-# Example format only (not enabled): broadcaster.example
+# Exact host and its subdomains are treated as official.
+# TVRI official streaming infrastructure (ott-balancer.tvri.go.id).
+tvri.go.id
+# Metro TV official broadcaster domain and its streaming edge subdomain.
+metrotvnews.com
+# Add more domains only after confirming broadcaster ownership and live endpoint.
+# All unlisted domains remain public fallback sources.
