@@ -368,5 +368,13 @@ class StreamCheckerTests(unittest.TestCase):
                 (check_m3u.INPUT_M3U, check_m3u.TRASH_M3U,
                  check_m3u.STATE_FILE, check_m3u.check_stream) = old_values
 
+    def test_invalid_url_is_transient_not_pipeline_crash(self):
+        entry = [
+            '#EXTINF:-1,Malformed stream URL',
+            'https://example.test/live.m3u8?agent=Player TV/5.0',
+        ]
+        self.assertEqual(check_m3u.check_stream(entry), "transient")
+
+
 if __name__ == "__main__":
     unittest.main()
