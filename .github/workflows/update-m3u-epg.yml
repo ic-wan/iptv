@@ -44,9 +44,12 @@ jobs:
             cd /tmp/YouTubeToM3U8
             python -m pip install --upgrade pip
             pip install -r requirements.txt
+            set +e
             python YouTubeLinkGrabber.py > "$GITHUB_WORKSPACE/youtube.m3u8" 2> "$GITHUB_WORKSPACE/youtube-grabber.log"
+            grabber_exit_code=$?
+            set -e
             cd "$GITHUB_WORKSPACE"
-            python - <<'PY'
+            GRABBER_EXIT_CODE="$grabber_exit_code" python - <<'PY'
           import json
           import re
           from pathlib import Path
@@ -75,6 +78,18 @@ jobs:
               raise SystemExit(
                   f"Jumlah entri playlist ({playlist_entries}) tidak cocok "
                   f"dengan ringkasan sukses ({status['ok']})."
+              )
+          import os
+          grabber_exit_code = int(os.environ["GRABBER_EXIT_CODE"])
+          if grabber_exit_code != 0 and status["ok"] > 0:
+              raise SystemExit(
+                  f"YouTube grabber keluar dengan kode {grabber_exit_code} "
+                  f"meskipun melaporkan stream sukses: {status}"
+              )
+          if grabber_exit_code != 0:
+              print(
+                  f"YouTube grabber keluar dengan kode {grabber_exit_code}; "
+                  "tidak ada stream berhasil, channel YouTube lama akan dipertahankan."
               )
           Path("youtube-grabber-status.json").write_text(
               json.dumps(status, sort_keys=True), encoding="utf-8"
