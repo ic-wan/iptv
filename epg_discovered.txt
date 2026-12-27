@@ -1,0 +1,2 @@
+# Automatically discovered Indonesian XMLTV sources with schedules
+https://raw.githubusercontent.com/dhasap/dhanytv/main/epg.xml

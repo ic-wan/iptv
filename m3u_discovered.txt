@@ -1,0 +1,21 @@
+# Automatically discovered and content-checked M3U sources
+https://raw.githubusercontent.com/Drahens/tunner-iptv-library/main/channels-iptv-id.m3u
+https://raw.githubusercontent.com/PemudaNegri/iptv-indonesia/main/live.m3u
+https://raw.githubusercontent.com/PemudaNegri/iptv-indonesia/main/playlist.m3u
+https://raw.githubusercontent.com/UserGhost411/indotv/main/indotv.m3u
+https://raw.githubusercontent.com/aditamaput/aptron-iptv-engine/main/playlists/indonesia-all.m3u
+https://raw.githubusercontent.com/aditamaput/aptron-iptv-engine/main/playlists/indonesia-hd.m3u
+https://raw.githubusercontent.com/aditamaput/aptron-iptv-engine/main/playlists/indonesia-online-hd.m3u
+https://raw.githubusercontent.com/aditamaput/aptron-iptv-engine/main/playlists/indonesia-online.m3u
+https://raw.githubusercontent.com/baliboyish/iptv-news/main/id.m3u
+https://raw.githubusercontent.com/baliboyish/iptv-news/main/main.m3u
+https://raw.githubusercontent.com/baliboyish/iptv-news/main/nasional.m3u
+https://raw.githubusercontent.com/baliboyish/iptv-news/main/news.m3u
+https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv-ott.m3u
+https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv.m3u
+https://raw.githubusercontent.com/indroze/IPTV-Indonesia/main/playlist.m3u
+https://raw.githubusercontent.com/nonton2020dirumah-gif/indoiptv/main/playlist.m3u
+https://raw.githubusercontent.com/nonton2020dirumah-gif/indoiptv/main/playlists/berita.m3u
+https://raw.githubusercontent.com/nonton2020dirumah-gif/indoiptv/main/playlists/daerah.m3u
+https://raw.githubusercontent.com/nonton2020dirumah-gif/indoiptv/main/playlists/nasional.m3u
+https://raw.githubusercontent.com/yositapjani/iptv-indonesia/main/indonesia.m3u
