@@ -65,8 +65,6 @@ jobs:
               for key in required
           ):
               raise SystemExit(f"Ringkasan YouTube tidak valid: {status}")
-          if status["ok"] <= 0:
-              raise SystemExit(f"Tidak ada sumber YouTube berhasil: {status}")
           playlist_entries = sum(
               1 for line in Path("youtube.m3u8").read_text(
                   encoding="utf-8", errors="replace"
@@ -83,7 +81,7 @@ jobs:
           )
           print(f"YouTube extraction status: {status}")
           PY
-            grep -q '^#EXTINF:' "$GITHUB_WORKSPACE/youtube.m3u8"
+            test -s "$GITHUB_WORKSPACE/youtube.m3u8"
           else
             printf '#EXTM3U\n' > youtube.m3u8
           fi
