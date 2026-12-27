@@ -435,8 +435,6 @@ http://103.58.160.157:8278/720-ANTV/playlist.m3u8
 http://122.248.43.242:1935/BALIKPAPANTV/_definst_/myStream/playlist.m3u8
 #EXTINF:-1 group-title="Lokal (auto)" tvg-id="BantenTV.id@SD",Banten TV (720p) [Not 24/7]
 https://5bf7b725107e5.streamlock.net/bantentv/bantentv/playlist.m3u8
-#EXTINF:-1 group-title="Lokal (auto)" tvg-id="BatamTV.id@SD",Batam TV (480p) [Not 24/7]
-http://122.248.43.242:1935/BATAMTV/_definst_/myStream/playlist.m3u8
 #EXTINF:-1 group-title="Lokal" tvg-id="BeritaSatu.id@SD",BeritaSatu (1080p)
 #EXTVLCOPT:http-referrer=https://www.beritasatu.com/beritasatu-live-streaming
 https://xtdslboppkkv-pull.bpmedialive.com/live/beritasatu/abr.m3u8
@@ -536,9 +534,6 @@ https://rinjanitv.cloud/hls/tvkabel.m3u8
 https://live.salira.tv:3870/stream/play.m3u8
 #EXTINF:-1 group-title="Lokal" tvg-id="SCTV.id@SD",SCTV
 http://202.150.172.59/SCTV/tracks-v1a1/mono.m3u8
-#EXTINF:-1 group-title="Lokal (auto)" tvg-id="SelaparangTV.id@SD",Selaparang TV (720p) [Not 24/7]
-#EXTVLCOPT:http-referrer=selaparangtv.net
-https://selaparangtv.siar.us/live/selaparangtv.m3u8
 #EXTINF:-1 group-title="Lokal (auto)" tvg-id="SemarangTV.id@SD",Semarang TV (720p)
 http://116.254.112.74/hls/cakralive.m3u8
 #EXTINF:-1 group-title="Lokal (auto)" tvg-id="SMTV.id@SD",SMTV (720p)
@@ -546,9 +541,6 @@ http://116.254.112.74/hls/cakralive.m3u8
 https://e.siar.us/live/smtv.m3u8
 #EXTINF:-1 group-title="Lokal (auto)" tvg-id="SMTV.id@SD",SMTV (720p) [Not 24/7]
 http://122.248.43.242:1935/SMTV/_definst_/myStream/playlist.m3u8
-#EXTINF:-1 group-title="Lokal (auto)" tvg-id="SriwijayaTV.id@SD",Sriwijaya TV (720p) [Not 24/7]
-#EXTVLCOPT:http-referrer=sriwijayatv.tv
-https://sriwijayatv.siar.us/live/sriwijayatv.m3u8
 #EXTINF:-1 group-title="Lokal (auto)" tvg-id="SuaraSurabayaVisualRadio.id@Surabaya",Suara Surabaya Visual Radio (720p)
 #EXTVLCOPT:http-referrer=https://www.suarasurabaya.net/
 https://ssfm.siar.us/ssfm/live/playlist.m3u8
@@ -1295,9 +1287,12 @@ https://linier-inews.rctiplus.id/inews-sdi-avc1_1000000=22-mp4a_96000=1.m3u8
 https://mrtvott.com/cache/MITV/master.m3u8
 #EXTINF:-1 tvg-id="balapan.international" tvg-logo="https://i.imgur.com/o0DSsY1.png" group-title="International",Balapan International (1080p)
 https://live-3.otcnet.ru/Balapan/index.m3u8
-#EXTINF:-1 tvg-id="timor.tv" tvg-logo="https://i.imgur.com/o0DSsY1.png" group-title="International",Timor TV
-http://122.248.43.242:1935/TIMORTV/_definst_/myStream/playlist.m3u8
 #EXTINF:-1 tvg-id="BinhThuanTV.vn@SD" tvg-logo="" group-title="International",Binh Thuan TV (720p)
 http://antm.dynu.net:14285/rtp/232.84.1.10:8034
 #EXTINF:-1 group-title="News" tvg-id="jakartaglobenewschannel" tvg-url="https://github.com/apistech/project/raw/refs/heads/main/epgs/guide.xml.gz" tvg-logo="https://upload.wikimedia.org/wikipedia/id/thumb/e/ea/Jakarta_globe_news_channel_id.png/640px-Jakarta_globe_news_channel_id.png",Jakarta GlobeNews Channel
 https://allcutv.rctiplus.id/rcti2023.m3u8
+#EXTINF:-1 group-title="Lokal (auto)" tvg-id="KTV.id@SD",KTV (720p)
+#EXTVLCOPT:http-referrer=https://youtv.live/
+https://flv.intechmedia.net/live/ch118.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="ID: ANTV" tvg-logo="http://s3.i3ns.net:2052/portal/picon/2021-07/baae5840cf8cfd60d1bd93565e00ff59.png" group-title="Lokal (auto)",ID: ANTV
+http://013tv.com:8080/F33848/cbd9779b/165072
