@@ -95,10 +95,24 @@ class MainActivity : Activity() {
             else -> intent.dataString
         }?.trim().orEmpty()
 
+        val diagnostic = buildString {
+            append("Intent: ").append(intent.action ?: "(tanpa action)")
+            append("\\nTipe: ").append(intent.type ?: "(tanpa MIME)")
+            append("\\nSkema: ").append(intent.data?.scheme ?: "(tanpa URI)")
+            append("\\nData: ").append(intent.dataString ?: "(kosong)")
+            append("\\nExtras: ").append(intent.extras?.keySet()?.joinToString() ?: "(kosong)")
+        }
         if (incoming.isNotEmpty()) {
             input.setText(incoming)
             val id = YouTubeUrlParser.videoId(incoming)
-            if (id != null) openYouTube(id) else showStatus("URL atau Video ID tidak dikenali.")
+            if (id != null) {
+                openYouTube(id)
+                showStatus("$diagnostic\\nVideo ID: $id")
+            } else {
+                showStatus("$diagnostic\\nURL diterima, tetapi bukan URL video YouTube yang dikenali.")
+            }
+        } else {
+            showStatus(diagnostic)
         }
     }
 
