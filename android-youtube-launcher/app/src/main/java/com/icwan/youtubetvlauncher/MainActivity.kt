@@ -53,7 +53,7 @@ class MainActivity : Activity() {
         input = EditText(this).apply {
             hint = "https://www.youtube.com/watch?v=..."
             textSize = 18f
-            singleLine = true
+            setSingleLine(true)
             setTextColor(Color.WHITE)
             setHintTextColor(Color.GRAY)
             setSelectAllOnFocus(true)
