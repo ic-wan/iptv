@@ -25,6 +25,6 @@ class YouTubeUrlParserTest {
 
     @Test fun rejectsPlaylistAndInvalidInput() {
         assertNull(YouTubeUrlParser.videoId("https://youtube.com/playlist?list=PL123"))
-        assertNull(YouTubeUrlParser.videoId("not-a-video"))
+        assertNull(YouTubeUrlParser.videoId("not-a-valid-video"))
     }
 }
