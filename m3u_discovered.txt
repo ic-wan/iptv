@@ -15,7 +15,8 @@ https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv-ott.m3u
 https://raw.githubusercontent.com/dhasap/dhanytv/main/dhanytv.m3u
 https://raw.githubusercontent.com/indroze/IPTV-Indonesia/main/playlist.m3u
 https://raw.githubusercontent.com/nonton2020dirumah-gif/indoiptv/main/playlist.m3u
-https://raw.githubusercontent.com/nonton2020dirumah-gif/indoiptv/main/playlists/berita.m3u
 https://raw.githubusercontent.com/nonton2020dirumah-gif/indoiptv/main/playlists/daerah.m3u
 https://raw.githubusercontent.com/nonton2020dirumah-gif/indoiptv/main/playlists/nasional.m3u
+https://raw.githubusercontent.com/nonton2020dirumah-gif/indoiptv/main/playlists/religi.m3u
 https://raw.githubusercontent.com/yositapjani/iptv-indonesia/main/indonesia.m3u
+https://raw.githubusercontent.com/nonton2020dirumah-gif/indoiptv/main/playlists/berita.m3u
