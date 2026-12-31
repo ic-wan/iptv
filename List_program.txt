@@ -46,7 +46,7 @@
     19. U Channel (576p) [Not 24/7] [Geo-blocked]
     20. tvOne [Geo-blocked]
 
-  📁 Grup: [International] (58 Channel)
+  📁 Grup: [International] (59 Channel)
   ----------------------------------------
     1. 24 Horas (720p)
     2. 9 Crime
@@ -65,47 +65,48 @@
     15. Atomic Academy TV (480p)
     16. Atomic TV (360p)
     17. Azan TV
-    18. Balapan HD (1080p)
-    19. Balapan International (1080p)
-    20. Binh Thuan TV (720p)
-    21. CRTV
-    22. CTV Dla Ciebie TV
-    23. DENS Play Channel
-    24. DENS Show Bizz
-    25. DIM TV
-    26. DIRECTV
-    27. Dhoho TV
-    28. Gaming TV
-    29. Hmong Star TV (720p) [Not 24/7]
-    30. Hyder TV (720p)
-    31. Inter TV (1080p)
-    32. Iunior TV (1080p)
-    33. Kordia TV (1080p)
-    34. La 2
-    35. Love Nature V+
-    36. Love the Planet (1080p)
-    37. MAGNA TV (ChannelFeed)
-    38. MaEzer Semay TV (1080p)
-    39. Myanmar International TV
-    40. Mystery & Paranormal-Geo
-    41. Nhk world japan
-    42. Nusantara TV (DensTV)
-    43. Omid e Iran TV
-    44. Peer TV Sudtirol (1080p)
-    45. RCTV
-    46. Rede Impacto Gospel TV (720p)
-    47. Slager TV
-    48. Superyacht TV
-    49. TLC HD
-    50. TV Rio Preto
-    51. TV5 Monde
-    52. TVE Star (576p)
-    53. TVE Star HD (1080p)
-    54. Teledeporte
-    55. Timor TV
-    56. Tropical Moon Urban TV [Not 24/7]
-    57. UG.tv
-    58. Хузур ТВ (1080p) [Not 24/7]
+    18. Baan Baan TV 73
+    19. Balapan HD (1080p)
+    20. Balapan International (1080p)
+    21. Binh Thuan TV (720p)
+    22. CRTV
+    23. CTV Dla Ciebie TV
+    24. DENS Play Channel
+    25. DENS Show Bizz
+    26. DIM TV
+    27. DIRECTV
+    28. Dhoho TV
+    29. Gaming TV
+    30. Hmong Star TV (720p) [Not 24/7]
+    31. Hyder TV (720p)
+    32. Inter TV (1080p)
+    33. Iunior TV (1080p)
+    34. Kordia TV (1080p)
+    35. La 2
+    36. Love Nature V+
+    37. Love the Planet (1080p)
+    38. MAGNA TV (ChannelFeed)
+    39. MaEzer Semay TV (1080p)
+    40. Myanmar International TV
+    41. Mystery & Paranormal-Geo
+    42. Nhk world japan
+    43. Nusantara TV (DensTV)
+    44. Omid e Iran TV
+    45. Peer TV Sudtirol (1080p)
+    46. RCTV
+    47. Rede Impacto Gospel TV (720p)
+    48. Slager TV
+    49. Superyacht TV
+    50. TLC HD
+    51. TV Rio Preto
+    52. TV5 Monde
+    53. TVE Star (576p)
+    54. TVE Star HD (1080p)
+    55. Teledeporte
+    56. Timor TV
+    57. Tropical Moon Urban TV [Not 24/7]
+    58. UG.tv
+    59. Хузур ТВ (1080p) [Not 24/7]
 
   📁 Grup: [Kids] (5 Channel)
   ----------------------------------------
@@ -115,7 +116,7 @@
     4. Moonbug kids (1080p)
     5. Pbs kids
 
-  📁 Grup: [Lokal] (82 Channel)
+  📁 Grup: [Lokal] (81 Channel)
   ----------------------------------------
     1. (ID) TVRI NASIONAL
     2. ANTV
@@ -167,40 +168,39 @@
     48. MetroTV (Flashcon)
     49. Moji
     50. NET
-    51. NET [light]
-    52. Nusantara TV
-    53. Nusantara TV (ChannelFeed)
-    54. RCTI  [referer RCTI+] [light 360p]
-    55. RCTI HD (1080p)
-    56. RTV
-    57. SCTV
-    58. SCTV HD http://id1.indostreamingtv.com/live/sctv/index.m3u8
-    59. SCTV [light 480p]
-    60. TRANS 7 🇮🇩
-    61. TRANS TV 🇮🇩
-    62. TV Mu (720p) [Not 24/7]
-    63. TVOne
-    64. TVOne (DensTV)
-    65. TVRI
-    66. TVRI (1080i)
-    67. TVRI (1080p)
-    68. TVRI Nasional (Backup)
-    69. TVRI Nasional [light 240p]
-    70. Trans TV HD (720p)
-    71. Trans TV [light geo Indonesia]
-    72. Trans7 (Transcorp)
-    73. Trans7 HD
-    74. Trans7 HD (720p)
-    75. Trans7 [light geo Indonesia]
-    76. TransTV (Transcorp)
-    77. TransTV HD
-    78. Tv one
-    79. iNews
-    80. iNews (Vision+)
-    81. iNews HD
-    82. iNews [light 240p]
+    51. Nusantara TV
+    52. Nusantara TV (ChannelFeed)
+    53. RCTI  [referer RCTI+] [light 360p]
+    54. RCTI HD (1080p)
+    55. RTV
+    56. SCTV
+    57. SCTV HD http://id1.indostreamingtv.com/live/sctv/index.m3u8
+    58. SCTV [light 480p]
+    59. TRANS 7 🇮🇩
+    60. TRANS TV 🇮🇩
+    61. TV Mu (720p) [Not 24/7]
+    62. TVOne
+    63. TVOne (DensTV)
+    64. TVRI
+    65. TVRI (1080i)
+    66. TVRI (1080p)
+    67. TVRI Nasional (Backup)
+    68. TVRI Nasional [light 240p]
+    69. Trans TV HD (720p)
+    70. Trans TV [light geo Indonesia]
+    71. Trans7 (Transcorp)
+    72. Trans7 HD
+    73. Trans7 HD (720p)
+    74. Trans7 [light geo Indonesia]
+    75. TransTV (Transcorp)
+    76. TransTV HD
+    77. Tv one
+    78. iNews
+    79. iNews (Vision+)
+    80. iNews HD
+    81. iNews [light 240p]
 
-  📁 Grup: [Lokal (auto)] (326 Channel)
+  📁 Grup: [Lokal (auto)] (318 Channel)
   ----------------------------------------
     1. !nsert
     2. (ID) TVRI ACEH
@@ -244,7 +244,7 @@
     40. Animax (Vision+)
     41. Arirang (Vision+)
     42. Ashiil TV (480p)
-    43. Atambua TV (720p)
+    43. Astro Blitar TV (720p)
     44. BACKUP ANTV
     45. BACKUP CNBC Indonesia
     46. BACKUP INDOSIAR 2
@@ -328,206 +328,198 @@
     124. Hits Now (Vision+)
     125. HitsMovies (Vision+)
     126. Horee!
-    127. I Am Channel (576p)
-    128. ID: ANTV
-    129. ID: CNBC Indonesia
-    130. ID: Indosiar
-    131. IDX (Vision+)
-    132. IDX Channel
-    133. INDOSIAR - LOCAL
-    134. INDOSIAR http://id1.indostreamingtv.com/live/indosiar/index.m3u
-    135. INEWS+ https://live.rctiplus.id/rctiplus/inews_720p.m3u8
-    136. Indonesia Movie Channel (Vision+)
-    137. Indonesiana tv
-    138. Izzah tv (480p)
-    139. JAKTV - LOCAL
-    140. JOWO
-    141. JPM TV
-    142. JTV
-    143. JTV (720p)
-    144. JTV Kediri (1080p) [Not 24/7]
-    145. JTV Madiun (720p)
-    146. JTV Madura (480p) [Not 24/7]
-    147. JTV Malang (480p)
-    148. JakTV
-    149. Jambi TV
-    150. Jambi TV (576p) [Not 24/7]
-    151. Jawa Pos TV Jakarta (720p)
-    152. JawaPos TV
-    153. Jek TV (720p) [Not 24/7]
-    154. Jogja Istimewa TV (720p)
-    155. Jogja TV (720p) [Not 24/7]
-    156. Jowo
-    157. KBS WORLD
-    158. KIX (Vision+)
-    159. KTV (720p)
-    160. Kawanua TV (720p)
-    161. Kids TV
-    162. Kilisuci TV
-    163. LIFE (Vision+)
-    164. Lifetime (Vision+)
-    165. Lingkar TV
-    166. Love Nature (Vision+)
-    167. MAXSports
-    168. MDTV
-    169. MDTV (DensTV)
-    170. MDTV / NET.
-    171. METRO TV - LOCAL
-    172. MGSTV (360p) [Not 24/7]
-    173. MNC TV (RCTI+)
-    174. MQTV
-    175. Madani TV (720p)
-    176. Madu tv (576p)
-    177. Matrix TV Yogyakarta (720p)
-    178. Moji TV (2)
-    179. Moji tv
-    180. Mqtv (720p) [not 24/7]
-    181. Music Information Channel (720p)
-    182. Musik TV
-    183. Muslim TV
-    184. My Cinema (1080p)
-    185. My Kidz
-    186. My Kidz (720p)
-    187. NET TV HD http://id2.indostreamingtv.com/live/nettv/index.m3u8
-    188. NHK World Premium (Vision+)
-    189. Nabawi TV (720p)
-    190. Nickelodeon (Vision+)
-    191. ORIGINALS (Vision+)
-    192. Outdoor Channel (Vision+)
-    193. PKTV (480p)
-    194. Padang TV (720p) [Not 24/7]
-    195. Pontv (720p)
-    196. Puja TV Aceh (1080p) [Not 24/7]
-    197. R tv
-    198. RCTV (Indonesia) (720p) [Not 24/7]
-    199. RODJA TV
-    200. RTV http://210.210.155.35/qwr9ew/s/s12/index1.m3u8
-    201. Radar Lampung TV (480p)
-    202. Radar Tasikmalaya TV (720p) [Not 24/7]
-    203. Rajawali TV
-    204. Rajawali TV (1080p)
-    205. Rajawali TV (576i)
-    206. Riau TV
-    207. Riau TV (1080p) [Not 24/7]
-    208. Rinjani TV
-    209. Rock Action (Vision+)
-    210. Rock Entertainment (Vision+)
-    211. Rodja TV
-    212. Rodja.tv
-    213. SCTV - LOCAL
-    214. SMTV (720p)
-    215. SMTV (720p) [Not 24/7]
-    216. STUDIO UNIVERSAL (Vision+)
-    217. STV (720p) [Not 24/7]
-    218. SUPERRIX (Vision+)
-    219. SURAU TV
-    220. Salam TV (720p)
-    221. Salira TV (720p)
-    222. Salira tv (720p)
-    223. Sangaji TV (720p)
-    224. Sangaji TV (720p) [Not 24/7]
-    225. Semarang TV (720p)
-    226. Simpang5 TV (360p) [Not 24/7]
-    227. Sin Po TV
-    228. SindoNews
-    229. SindoNews (V+)
-    230. SindoNews (Vision+)
-    231. Sriwijaya TV (720p) [Not 24/7]
-    232. Stara TV Bandung
-    233. Stara TV Bojonegoro (720p)
-    234. Stara TV Jakarta (1080p)
-    235. Stara TV Parahyangan (720p)
-    236. Stara tv (720p)
-    237. Stara tv bandung (1080p)
-    238. Stara tv cianjur (720p)
-    239. Stara tv malang (1080p)
-    240. Suara Surabaya Visual Radio (720p)
-    241. Sultra TV (720p) [Not 24/7]
-    242. Surau TV
-    243. Surau TV (720p)
-    244. TRANS 7 http://video.detik.com/trans7/smil:trans7.smil/chunklist_w1925750281_b384000_sleng.m3u8
-    245. TRANS TV + http://id2.indostreamingtv.com/live/tv33/index.m3u8
-    246. TRANS TV - LOCAL
-    247. TRANS TV http://video.detik.com/transtv/smil:transtv.smil/chunklist_w1982763047_b384000_sleng.m3u8
-    248. TRANS7 - LOCAL
-    249. TV ONE - LOCAL
-    250. TV ONE http://id1.indostreamingtv.com/live/tv444/index.m3u8
-    251. TVKU
-    252. TVR Parlemen (720p) [Not 24/7]
-    253. TVRI + http://ott.tvri.co.id/Content/HLS/Live/Channel(TVRINasional)/Stream(02)/index.m3u8
-    254. TVRI - LOCAL
-    255. TVRI Aceh (720p)
-    256. TVRI Bali (480p)
-    257. TVRI Bali [light 240p]
-    258. TVRI Bangka Belitung (480p)
-    259. TVRI Bengkulu (480p)
-    260. TVRI Gorontalo (480p)
-    261. TVRI Jakarta (576i) [Not 24/7]
-    262. TVRI Jakarta (576i) [Not 24/7] [light 240p]
-    263. TVRI Jambi (720p) [Not 24/7]
-    264. TVRI Jawa Barat [light 240p]
-    265. TVRI Jawa Tengah (720p)
-    266. TVRI Jawa Tengah [light 240p]
-    267. TVRI Jawa Timur (720p)
-    268. TVRI Jawa Timur [light 240p]
-    269. TVRI Kalimantan Barat (480p)
-    270. TVRI Kalimantan Selatan (720p)
-    271. TVRI Kalimantan Tengah (480p)
-    272. TVRI Kalimantan Timur (720p)
-    273. TVRI Lampung (720p)
-    274. TVRI Maluku (480p)
-    275. TVRI North Sulawesi (1080p)
-    276. TVRI North Sumatra (1080p)
-    277. TVRI Nusa Tenggara Barat (720p)
-    278. TVRI Nusa Tenggara Timur (480p)
-    279. TVRI Papua (480p)
-    280. TVRI Riau
-    281. TVRI Riau (720p) [Not 24/7]
-    282. TVRI Sport
-    283. TVRI Sport (1080p)
-    284. TVRI Sport HD
-    285. TVRI Sport [light 240p]
-    286. TVRI Sulawesi Barat (720p)
-    287. TVRI Sulawesi Selatan (480p)
-    288. TVRI Sulawesi Tengah (720p)
-    289. TVRI Sulawesi Tenggara (480p)
-    290. TVRI Sumatera Barat (720p)
-    291. TVRI Sumatera Selatan (480p)
-    292. TVRI West Papua (1080p)
-    293. TVRI World
-    294. TVRI World (Backup)
-    295. TVRI World (Direct Variant)
-    296. TVRI Yogyakarta (720p)
-    297. Tatv (720p) [not 24/7]
-    298. The Indonesia Channel (1080p)
-    299. The Indonesia Channel (2)
-    300. Tv tabalong (720p) [not 24/7]
-    301. Tv9 nusantara (720p)
-    302. TvN movies HD (Vision+)
-    303. Tvri jawa barat (480p)
-    304. Tvri world
-    305. U Channel
-    306. UGTV (720p)
-    307. USM TV (1080p)
-    308. VTV HD (1080p)
-    309. Vision Prime (Vision+)
-    310. Zee Bioskop
-    311. ZooMoo (Vision+)
-    312. beIN Sports 1
-    313. beIN Sports 2
-    314. beIN Sports 3
-    315. beIN Sports Xtra (Alt 2)
-    316. group-title="Lokal (auto)"INDOSIAR http://210.210.155.35/session/9ec7c73c-099b-11ea-aff4-b82a72d63267/qwr9ew/s/s04/01.m3u8
-    317. group-title="Lokal (auto)"JAKTV https://cdn-livetv1.metube.id/hls/jaktv_480/536549.ts
-    318. group-title="Lokal (auto)"JTV https://cdn-livetv1.metube.id/hls/jtv_240/index.m3u8
-    319. group-title="Lokal (auto)"METROTV http://edge.metrotvnews.com:1935/live-edge/smil:metro.smil/chunklist_w391596422_b1492000_sleng.m3u8
-    320. group-title="Lokal (auto)"MNCTV http://id6.indostreamingtv.com/live/mnctv/index.m3u8
-    321. group-title="Lokal (auto)"RCTI http://id6.indostreamingtv.com/live/rcti/index.m3u8
-    322. group-title="Lokal (auto)"RTV http://210.210.155.35/session/0c55f20a-0998-11ea-875c-b82a72d63267/qwr9ew/s/s12/01.m3u8
-    323. group-title="Lokal (auto)"SCTV https://cdn-livetv1.metube.id/hls/sctv_480/index.m3u8
-    324. group-title="Lokal (auto)"TRANS7 http://id2.indostreamingtv.com/live/trans7/index.m3u8
-    325. group-title="Lokal (auto)"TVONE https://cdn-livetv1.metube.id/hls/tvone_240/index.m3u8
-    326. group-title="Lokal (auto)"TVRI https://cdn-livetv1.metube.id/hls/tvri_480/index.m3u8
+    127. ID: ANTV
+    128. ID: CNBC Indonesia
+    129. ID: Indosiar
+    130. IDX (Vision+)
+    131. IDX Channel
+    132. INDOSIAR - LOCAL
+    133. INDOSIAR http://id1.indostreamingtv.com/live/indosiar/index.m3u
+    134. INEWS+ https://live.rctiplus.id/rctiplus/inews_720p.m3u8
+    135. Indonesia Movie Channel (Vision+)
+    136. Indonesiana tv
+    137. Izzah tv (480p)
+    138. JAKTV - LOCAL
+    139. JOWO
+    140. JPM TV
+    141. JTV
+    142. JTV Kediri (1080p) [Not 24/7]
+    143. JTV Madiun (720p)
+    144. JakTV
+    145. Jambi TV
+    146. Jambi TV (576p) [Not 24/7]
+    147. Jawa Pos TV Jakarta (720p)
+    148. JawaPos TV
+    149. Jek TV (720p) [Not 24/7]
+    150. Jogja Istimewa TV (720p)
+    151. Jowo
+    152. KBS WORLD
+    153. KIX (Vision+)
+    154. KTV (720p)
+    155. Kawanua TV (720p)
+    156. Kids TV
+    157. Kilisuci TV
+    158. LIFE (Vision+)
+    159. Lifetime (Vision+)
+    160. Lingkar TV
+    161. Love Nature (Vision+)
+    162. MAXSports
+    163. MDTV
+    164. MDTV (DensTV)
+    165. MDTV / NET.
+    166. METRO TV - LOCAL
+    167. MGSTV (360p) [Not 24/7]
+    168. MNC TV (RCTI+)
+    169. MQTV
+    170. Madani TV (720p)
+    171. Madu tv (576p)
+    172. Matrix TV Yogyakarta (720p)
+    173. Moji TV (2)
+    174. Moji tv
+    175. Mqtv (720p) [not 24/7]
+    176. Music Information Channel (720p)
+    177. Musik TV
+    178. Muslim TV
+    179. My Cinema (1080p)
+    180. My Kidz
+    181. My Kidz (720p)
+    182. NET TV HD http://id2.indostreamingtv.com/live/nettv/index.m3u8
+    183. NHK World Premium (Vision+)
+    184. Nabawi TV (720p)
+    185. Nickelodeon (Vision+)
+    186. ORIGINALS (Vision+)
+    187. Outdoor Channel (Vision+)
+    188. PKTV (480p)
+    189. Pontv (720p)
+    190. Puja TV Aceh (1080p) [Not 24/7]
+    191. R tv
+    192. RCTV (Indonesia) (720p) [Not 24/7]
+    193. RODJA TV
+    194. RTV http://210.210.155.35/qwr9ew/s/s12/index1.m3u8
+    195. Radar Lampung TV (480p)
+    196. Radar Tasikmalaya TV (720p) [Not 24/7]
+    197. Rajawali TV
+    198. Rajawali TV (1080p)
+    199. Rajawali TV (576i)
+    200. Riau TV
+    201. Riau TV (1080p) [Not 24/7]
+    202. Rinjani TV
+    203. Rock Action (Vision+)
+    204. Rock Entertainment (Vision+)
+    205. Rodja TV
+    206. Rodja.tv
+    207. SCTV - LOCAL
+    208. SMTV (720p)
+    209. SMTV (720p) [Not 24/7]
+    210. STUDIO UNIVERSAL (Vision+)
+    211. SUPERRIX (Vision+)
+    212. SURAU TV
+    213. Salam TV (720p)
+    214. Salira TV (720p)
+    215. Salira tv (720p)
+    216. Sangaji TV (720p)
+    217. Sangaji TV (720p) [Not 24/7]
+    218. Semarang TV (720p)
+    219. Sin Po TV
+    220. SindoNews
+    221. SindoNews (V+)
+    222. SindoNews (Vision+)
+    223. Sriwijaya TV (720p) [Not 24/7]
+    224. Stara TV Bandung
+    225. Stara TV Bojonegoro (720p)
+    226. Stara TV Jakarta (1080p)
+    227. Stara TV Parahyangan (720p)
+    228. Stara tv (720p)
+    229. Stara tv bandung (1080p)
+    230. Stara tv cianjur (720p)
+    231. Stara tv malang (1080p)
+    232. Suara Surabaya Visual Radio (720p)
+    233. Surau TV
+    234. Surau TV (720p)
+    235. TRANS 7 http://video.detik.com/trans7/smil:trans7.smil/chunklist_w1925750281_b384000_sleng.m3u8
+    236. TRANS TV + http://id2.indostreamingtv.com/live/tv33/index.m3u8
+    237. TRANS TV - LOCAL
+    238. TRANS TV http://video.detik.com/transtv/smil:transtv.smil/chunklist_w1982763047_b384000_sleng.m3u8
+    239. TRANS7 - LOCAL
+    240. TV ONE - LOCAL
+    241. TV ONE http://id1.indostreamingtv.com/live/tv444/index.m3u8
+    242. TVKU
+    243. TVR Parlemen (720p) [Not 24/7]
+    244. TVRI + http://ott.tvri.co.id/Content/HLS/Live/Channel(TVRINasional)/Stream(02)/index.m3u8
+    245. TVRI - LOCAL
+    246. TVRI Aceh (720p)
+    247. TVRI Bali (480p)
+    248. TVRI Bali [light 240p]
+    249. TVRI Bangka Belitung (480p)
+    250. TVRI Bengkulu (480p)
+    251. TVRI Gorontalo (480p)
+    252. TVRI Jakarta (576i) [Not 24/7]
+    253. TVRI Jakarta (576i) [Not 24/7] [light 240p]
+    254. TVRI Jambi (720p) [Not 24/7]
+    255. TVRI Jawa Barat [light 240p]
+    256. TVRI Jawa Tengah (720p)
+    257. TVRI Jawa Tengah [light 240p]
+    258. TVRI Jawa Timur (720p)
+    259. TVRI Jawa Timur [light 240p]
+    260. TVRI Kalimantan Barat (480p)
+    261. TVRI Kalimantan Selatan (720p)
+    262. TVRI Kalimantan Tengah (480p)
+    263. TVRI Kalimantan Timur (720p)
+    264. TVRI Lampung (720p)
+    265. TVRI Maluku (480p)
+    266. TVRI North Sulawesi (1080p)
+    267. TVRI North Sumatra (1080p)
+    268. TVRI Nusa Tenggara Barat (720p)
+    269. TVRI Nusa Tenggara Timur (480p)
+    270. TVRI Papua (480p)
+    271. TVRI Riau
+    272. TVRI Riau (720p) [Not 24/7]
+    273. TVRI Sport
+    274. TVRI Sport (1080p)
+    275. TVRI Sport HD
+    276. TVRI Sport [light 240p]
+    277. TVRI Sulawesi Barat (720p)
+    278. TVRI Sulawesi Selatan (480p)
+    279. TVRI Sulawesi Tengah (720p)
+    280. TVRI Sulawesi Tenggara (480p)
+    281. TVRI Sumatera Barat (720p)
+    282. TVRI Sumatera Selatan (480p)
+    283. TVRI West Papua (1080p)
+    284. TVRI World
+    285. TVRI World (Backup)
+    286. TVRI World (Direct Variant)
+    287. TVRI Yogyakarta (720p)
+    288. Tatv (720p) [not 24/7]
+    289. The Indonesia Channel (1080p)
+    290. The Indonesia Channel (2)
+    291. Tv tabalong (720p) [not 24/7]
+    292. Tv9 nusantara (720p)
+    293. TvN movies HD (Vision+)
+    294. Tvri jawa barat (480p)
+    295. Tvri world
+    296. U Channel
+    297. UGTV (720p)
+    298. USM TV (1080p)
+    299. VTV (720p)
+    300. VTV HD (1080p)
+    301. Vision Prime (Vision+)
+    302. Zee Bioskop
+    303. ZooMoo (Vision+)
+    304. beIN Sports 1
+    305. beIN Sports 2
+    306. beIN Sports 3
+    307. beIN Sports Xtra (Alt 2)
+    308. group-title="Lokal (auto)"INDOSIAR http://210.210.155.35/session/9ec7c73c-099b-11ea-aff4-b82a72d63267/qwr9ew/s/s04/01.m3u8
+    309. group-title="Lokal (auto)"JAKTV https://cdn-livetv1.metube.id/hls/jaktv_480/536549.ts
+    310. group-title="Lokal (auto)"JTV https://cdn-livetv1.metube.id/hls/jtv_240/index.m3u8
+    311. group-title="Lokal (auto)"METROTV http://edge.metrotvnews.com:1935/live-edge/smil:metro.smil/chunklist_w391596422_b1492000_sleng.m3u8
+    312. group-title="Lokal (auto)"MNCTV http://id6.indostreamingtv.com/live/mnctv/index.m3u8
+    313. group-title="Lokal (auto)"RCTI http://id6.indostreamingtv.com/live/rcti/index.m3u8
+    314. group-title="Lokal (auto)"RTV http://210.210.155.35/session/0c55f20a-0998-11ea-875c-b82a72d63267/qwr9ew/s/s12/01.m3u8
+    315. group-title="Lokal (auto)"SCTV https://cdn-livetv1.metube.id/hls/sctv_480/index.m3u8
+    316. group-title="Lokal (auto)"TRANS7 http://id2.indostreamingtv.com/live/trans7/index.m3u8
+    317. group-title="Lokal (auto)"TVONE https://cdn-livetv1.metube.id/hls/tvone_240/index.m3u8
+    318. group-title="Lokal (auto)"TVRI https://cdn-livetv1.metube.id/hls/tvri_480/index.m3u8
 
   📁 Grup: [Movies] (2 Channel)
   ----------------------------------------
@@ -594,13 +586,12 @@
     17. Sctv
     18. Warner tv
 
-  📁 Grup: [International] (5 Channel)
+  📁 Grup: [International] (4 Channel)
   ----------------------------------------
     1. 24 Канал (1080p)
-    2. Baan Baan TV 73
-    3. Binh Thuan TV (720p)
-    4. Cao Bằng TV (720p)
-    5. EmanTv (1080p)
+    2. Binh Thuan TV (720p)
+    3. Cao Bằng TV (720p)
+    4. EmanTv (1080p)
 
   📁 Grup: [Kids] (1 Channel)
   ----------------------------------------
@@ -621,7 +612,7 @@
     11. Garuda TV (1080p)
     12. MNCTV
     13. Mentari TV
-    14. Metro TV
+    14. NET [light]
     15. Palembang tv (720p)
     16. RCTI
     17. RCTI HD
@@ -630,7 +621,7 @@
     20. Rakyat bengkulu tv (720p)
     21. iNews
 
-  📁 Grup: [Lokal (auto)] (532 Channel)
+  📁 Grup: [Lokal (auto)] (540 Channel)
   ----------------------------------------
     1. (ID) YOGYAKARTA
     2. ABC Australia (Vision+)
@@ -671,7 +662,7 @@
     37. Asia TV (720p)
     38. Astha TV (1080p)
     39. Astro Blitar TV
-    40. Astro Blitar TV (720p)
+    40. Atambua TV (720p)
     41. BALI TV
     42. BBC Earth (Vision+)
     43. BBC Lifestyle
@@ -818,352 +809,360 @@
     184. Hunan TV (Vision+)
     185. I Am Channel
     186. I Am Channel (2)
-    187. I Puffi
-    188. I soliti idioti
-    189. IDTV (720p) [Not 24/7]
-    190. IDX (Vision+)
-    191. INDOSIAR BRI Super LIG
-    192. INSERT
-    193. Iman TV (480p)
-    194. Indonesia Movie Channel (V+)
-    195. Indonesiana TV (ChannelFeed)
-    196. Indosiar
-    197. Indosiar (Maxstream)
-    198. Indosiar (Transcorp)
-    199. Indosiar (Vidio)
-    200. Indosiar (Vision+)
-    201. Indosiar HD
-    202. Indosiar HD (Alt 2)
-    203. JAKTV
-    204. JAKTV (Vision +)
-    205. JTV (V+)
-    206. JTV (Vision +)
-    207. Jagantara TV
-    208. JagantaraTv (intec)
-    209. Jakt är Jakt
-    210. Jambi TV
-    211. Jiangsu TV (V+)
-    212. Jiangsu TV (Vision+)
-    213. KIX (Vision+)
-    214. Kanal 10 Asia (540p)
-    215. Kenan y Kel
-    216. Kids TV (Vision+)
-    217. Knowledge+
-    218. Kompas TV
-    219. Kompas TV HD
-    220. Kompas TV HD (Alt 2)
-    221. Kompas TV HD (Transcorp)
-    222. KompasTV (Intech)
-    223. KompasTV (Vision+)
-    224. La novia de Estambul
-    225. Libya Al Ahrar TV (1080p)
-    226. Lifetime (Vision+)
-    227. Lingkar TV
-    228. LingkarTV
-    229. Love After Lock Up
-    230. Love Nature (Vision+)
-    231. Love Nature V+
-    232. Love The Planet DE (1080p) [Geo-blocked]
-    233. MAGNA TV (ChannelFeed)
-    234. MAX KIDS
-    235. MBG TV (1080p)
-    236. MD.tv
-    237. MDTV
-    238. MDTV (1080p)
-    239. MDTV (Transcorp)
-    240. MDTV (Vidio)
-    241. MDTV (Vision+)
-    242. MDTV HD
-    243. MDTV HD (Alt 2)
-    244. MENTARI TV HD
-    245. MGSTV
-    246. MLB
-    247. MNC Entertainment
-    248. MNC TV
-    249. MNC TV (Transcorp)
-    250. MNC TV (Vision+)
-    251. MNC TV HD
-    252. MNCTV
-    253. MNCTV HD
-    254. MNCTV HD (720p)
-    255. MOJI TV (Video)
-    256. MOJI TV HD (Alt 2)
-    257. MOJI TV HD (Alt 3 - DensTV flashcon)
-    258. MOVIES NEWS
-    259. MQTV
-    260. MUSIC TOP
-    261. Maawj TV (1080p)
-    262. Madani TV
-    263. Madu TV
-    264. Magna Channel
-    265. Married to Medicine
-    266. MasterChef México
-    267. Max Reels
-    268. Medicine Woman
-    269. Mentari TV
-    270. Mentari TV (Vidio)
-    271. Mentari TV FHD
-    272. Metro TV
-    273. Metro TV (Transcorp)
-    274. Metro TV HD
-    275. Metro TV HD (Alt 2)
-    276. MetroTV
-    277. MetroTV (Intech)
-    278. MetroTV (Vision+)
-    279. Midsomer Murders
-    280. Moji TV (DensTV)
-    281. Moji TV (Vision+)
-    282. Moonbug (Vision+)
-    283. Moranguinho
-    284. Most Haunted
-    285. Mr. Bean Animated
-    286. Music JapanTV
-    287. Music TV
-    288. NET
-    289. NET TV
-    290. NHK World Japan (Channel Feed)
-    291. NHK World Premium
-    292. NHK World Premium (Vision+)
-    293. Naajiya TV (720p)
-    294. NatureTime
-    295. Naturescape
-    296. Nick Jr. Club
-    297. Nickelodeon Asia Indonesia (720p)
-    298. Nickelodeon Junior (Vision+)
-    299. Nickelodeon en español
-    300. Nordisk krim fra Viaplay
-    301. Nusantara TV
-    302. OAN Plus
-    303. OKTV
-    304. ORIGINALS (Vision+)
-    305. Online TV Nusantara (720p) [Not 24/7]
-    306. Outdoor Channel (1080p)
-    307. Outdoor Channel (Vision+)
-    308. PKTV
-    309. PKTV (2)
-    310. PLANET FUN
-    311. Plato del Dia by elGourmet
-    312. Pluto TV 90s Hit Comedy
-    313. Pluto TV Adult Animation
-    314. Pluto TV Anime Movies
-    315. Pluto TV Aventure
-    316. Pluto TV Brigade Criminelle
-    317. Pluto TV Competencias
-    318. Pluto TV Comédie
-    319. Pluto TV Crime
-    320. Pluto TV Documentari
-    321. Pluto TV Explore
-    322. Pluto TV Family Movie Club
-    323. Pluto TV Film Storici
-    324. Pluto TV Harlequin
-    325. Pluto TV Håndbold Highlights
-    326. Pluto TV Investigação
-    327. Pluto TV KFOOD
-    328. Pluto TV Kultfilmer
-    329. Pluto TV Retro Crime Action
-    330. Pluto TV Sci-fi Series
-    331. Pluto TV Sports
-    332. Pluto TV Tecknat
-    333. Pluto TV Urbex
-    334. Pokémon
-    335. Popeye
-    336. Premiere Brazil 4
-    337. Qui veut gagner des millions?
-    338. Quran TV
-    339. RBTV Jogja (1080p) [Not 24/7]
-    340. RCTI
-    341. RCTI (RCTI+)
-    342. RCTI (Transcorp)
-    343. RCTI (Vision+)
-    344. RCTI HD
-    345. RCTI HD (Alt 2)
-    346. RCTI SPORTS
-    347. RCTV
-    348. RRI Net (1080p)
-    349. RTV
-    350. RTV (Dens)
-    351. RTV (DensTV)
-    352. RTV (Transcorp)
-    353. RTV (V+)
-    354. RTV (Vidio)
-    355. Red Shoe Diaries
-    356. Regio TV (406p)
-    357. Rock Action (Vision+)
-    358. Rock Entertainment (Vision+)
-    359. Rodja.tv
-    360. Romance 365
-    361. Russia Today (Vision+)
-    362. Ryan and Friends
-    363. SCTV
-    364. SCTV (DASH/MPD)
-    365. SCTV (Maxstream)
-    366. SCTV (Transcorp)
-    367. SCTV (Vidio)
-    368. SCTV (Vision+)
-    369. SCTV HD
-    370. SCTV HD (Alt 2)
-    371. SIN PO TV
-    372. SIN PO TV (Maxstream)
-    373. SIN PO TV HD
-    374. SKY SPORT F1
-    375. SMTV
-    376. SMTV (2)
-    377. STUDIO UNIVERSAL (Vision+)
-    378. SUPERRIX (Vision+)
-    379. Salam TV
-    380. Salam TV (2)
-    381. Salira TV
-    382. Sam and Colby
-    383. Sampit TV (720p) [Not 24/7]
-    384. Sangaji TV
-    385. Sangaji TV (2)
-    386. Sanlih
-    387. Selaparang TV
-    388. Selaparang TV (720p) [Not 24/7]
-    389. Series made in Spain de Pluto TV
-    390. Settimo Cielo
-    391. Shanghai Dragon TV (Vision+)
-    392. SindoNews (Maxstream)
-    393. SindoNews (Vision+)
-    394. Sketchy AF
-    395. Sky News Extra 1
-    396. Sooriyan TV (1080p)
-    397. SporTV BR 1
-    398. SporTV BR 2
-    399. SporTV BR 3
-    400. Sportdigital Fussball
-    401. Sriwijaya TV
-    402. Star Trek Movies
-    403. Stara TV
-    404. Superyacht TV
-    405. Surau TV (720p)
-    406. Survivor
-    407. Szlagier TV
-    408. Sí quiero ese vestido
-    409. TATV
-    410. TLC HD
-    411. TRANS 7 TV
-    412. TRT World (Vision+)
-    413. TUDN Cambiale 5
-    414. TV Aldeia
-    415. TV Mu
-    416. TV5 Monde
-    417. TV5 Monde (Vision+)
-    418. TV9 Nusantara
-    419. TVKU (720p)
-    420. TVN (Vision+)
-    421. TVNBN
-    422. TVOne
-    423. TVOne (DensTV)
-    424. TVOne (Intech)
-    425. TVOne (Transcorp)
-    426. TVOne (V+)
-    427. TVOne (V+) (Alt 2)
-    428. TVOne (Vision+)
-    429. TVOne HD
-    430. TVOne HD (Alt 2)
-    431. TVR Parlemen (720p) [Not 24/7]
-    432. TVRI Aceh
-    433. TVRI Ambon
-    434. TVRI Babel
-    435. TVRI Bali
-    436. TVRI Bengkulu
-    437. TVRI DKI
-    438. TVRI Gorontalo
-    439. TVRI Jabar
-    440. TVRI Jambi
-    441. TVRI Jateng
-    442. TVRI Jatim
-    443. TVRI Jogja
-    444. TVRI Kalbar
-    445. TVRI Kalsel
-    446. TVRI Kalteng
-    447. TVRI Kaltim
-    448. TVRI Lampung
-    449. TVRI NASIONAL
-    450. TVRI NTB
-    451. TVRI NTT
-    452. TVRI Nasional
-    453. TVRI Papua
-    454. TVRI Papua barat
-    455. TVRI Riau
-    456. TVRI Sport
-    457. TVRI Sulbar
-    458. TVRI Sulsel
-    459. TVRI Sulteng
-    460. TVRI Sultra
-    461. TVRI Sulut
-    462. TVRI Sumbar
-    463. TVRI Sumsel
-    464. TVRI Sumut
-    465. TVRI WORLD
-    466. TVRI World
-    467. Tastemade Casa
-    468. Tegar TV Lampung (480p)
-    469. Tempero de Fim de Ano
-    470. The Amazing Race
-    471. The Bob Ross Channel
-    472. The Indonesia Channel
-    473. The Indonesia Channel (2)
-    474. The L Word
-    475. Thriil (Vision+)
-    476. TikTok Radio en Español
-    477. Trans TV cad
-    478. Trans7
-    479. Trans7 (Transcorp)
-    480. Trans7 (Vidio)
-    481. Trans7 (Vision+)
-    482. Trans7 HD
-    483. Trans7 HD (Alt 2)
-    484. TransTV
-    485. TransTV (Transcorp)
-    486. TransTV (Vidio)
-    487. TransTV (Vision+)
-    488. TransTV HD
-    489. TransTV HD (Alt 2)
-    490. TvN movies HD (Vision+)
-    491. U Channel
-    492. UCL (1080p)
-    493. UCL (720p)
-    494. UG.tv
-    495. USM TV
-    496. Uniquest (Vision+)
-    497. Unknown
-    498. Unknown 4
-    499. VIVO D-Sports 1 UR
-    500. VTV
-    501. VTV (720p)
-    502. VTV HD (1080p)
-    503. Viasat Kino Action (576p)
-    504. Vision Prime (V+)
-    505. Vision Prime (Vision+)
-    506. WSB Atlanta
-    507. Warner TV
-    508. Warner TV (Transcorp)
-    509. Wrestling Legends TV
-    510. X-Factor: Das Unfassbare
-    511. Xtrem Sports
-    512. YOY International
-    513. YOY International (576p)
-    514. Z Nation
-    515. Zee Bioskop (Vision+)
-    516. ZooMoo (Vision+)
-    517. chien flic
-    518. dTVi
-    519. fubo SPORTS 4
-    520. group-title="Lokal (auto)"CNN TV
-    521. group-title="Lokal (auto)"INEWSTV https://cdn-livetv5.metube.id/hls/inewstv_240/index.m3u8
-    522. http://oromartv.com/wp-content/uploads/2016/05/oromartv-logo.png"
-    523. iLol Funny
-    524. iNews
-    525. iNews (Maxstream)
-    526. iNews (Vision+)
-    527. iNews HD
-    528. iNews HD (1080p)
-    529. iNews HD (720p)
-    530. mOji
-    531. tVN Movies
-    532. ¡Llama a la Comadrona!
+    187. I Am Channel (576p)
+    188. I Puffi
+    189. I soliti idioti
+    190. IDTV (720p) [Not 24/7]
+    191. IDX (Vision+)
+    192. INDOSIAR BRI Super LIG
+    193. INSERT
+    194. Iman TV (480p)
+    195. Indonesia Movie Channel (V+)
+    196. Indonesiana TV (ChannelFeed)
+    197. Indosiar
+    198. Indosiar (Maxstream)
+    199. Indosiar (Transcorp)
+    200. Indosiar (Vidio)
+    201. Indosiar (Vision+)
+    202. Indosiar HD
+    203. Indosiar HD (Alt 2)
+    204. JAKTV
+    205. JAKTV (Vision +)
+    206. JTV (720p)
+    207. JTV (V+)
+    208. JTV (Vision +)
+    209. JTV Madura (480p) [Not 24/7]
+    210. JTV Malang (480p)
+    211. Jagantara TV
+    212. JagantaraTv (intec)
+    213. Jakt är Jakt
+    214. Jambi TV
+    215. Jiangsu TV (V+)
+    216. Jiangsu TV (Vision+)
+    217. Jogja TV (720p) [Not 24/7]
+    218. KIX (Vision+)
+    219. Kanal 10 Asia (540p)
+    220. Kenan y Kel
+    221. Kids TV (Vision+)
+    222. Knowledge+
+    223. Kompas TV
+    224. Kompas TV HD
+    225. Kompas TV HD (Alt 2)
+    226. Kompas TV HD (Transcorp)
+    227. KompasTV (Intech)
+    228. KompasTV (Vision+)
+    229. La novia de Estambul
+    230. Libya Al Ahrar TV (1080p)
+    231. Lifetime (Vision+)
+    232. Lingkar TV
+    233. LingkarTV
+    234. Love After Lock Up
+    235. Love Nature (Vision+)
+    236. Love Nature V+
+    237. Love The Planet DE (1080p) [Geo-blocked]
+    238. MAGNA TV (ChannelFeed)
+    239. MAX KIDS
+    240. MBG TV (1080p)
+    241. MD.tv
+    242. MDTV
+    243. MDTV (1080p)
+    244. MDTV (Transcorp)
+    245. MDTV (Vidio)
+    246. MDTV (Vision+)
+    247. MDTV HD
+    248. MDTV HD (Alt 2)
+    249. MENTARI TV HD
+    250. MGSTV
+    251. MLB
+    252. MNC Entertainment
+    253. MNC TV
+    254. MNC TV (Transcorp)
+    255. MNC TV (Vision+)
+    256. MNC TV HD
+    257. MNCTV
+    258. MNCTV HD
+    259. MNCTV HD (720p)
+    260. MOJI TV (Video)
+    261. MOJI TV HD (Alt 2)
+    262. MOJI TV HD (Alt 3 - DensTV flashcon)
+    263. MOVIES NEWS
+    264. MQTV
+    265. MUSIC TOP
+    266. Maawj TV (1080p)
+    267. Madani TV
+    268. Madu TV
+    269. Magna Channel
+    270. Married to Medicine
+    271. MasterChef México
+    272. Max Reels
+    273. Medicine Woman
+    274. Mentari TV
+    275. Mentari TV (Vidio)
+    276. Mentari TV FHD
+    277. Metro TV
+    278. Metro TV (Transcorp)
+    279. Metro TV HD
+    280. Metro TV HD (Alt 2)
+    281. MetroTV
+    282. MetroTV (Intech)
+    283. MetroTV (Vision+)
+    284. Midsomer Murders
+    285. Moji TV (DensTV)
+    286. Moji TV (Vision+)
+    287. Moonbug (Vision+)
+    288. Moranguinho
+    289. Most Haunted
+    290. Mr. Bean Animated
+    291. Music JapanTV
+    292. Music TV
+    293. NET
+    294. NET TV
+    295. NHK World Japan (Channel Feed)
+    296. NHK World Premium
+    297. NHK World Premium (Vision+)
+    298. Naajiya TV (720p)
+    299. NatureTime
+    300. Naturescape
+    301. Nick Jr. Club
+    302. Nickelodeon Asia Indonesia (720p)
+    303. Nickelodeon Junior (Vision+)
+    304. Nickelodeon en español
+    305. Nordisk krim fra Viaplay
+    306. Nusantara TV
+    307. OAN Plus
+    308. OKTV
+    309. ORIGINALS (Vision+)
+    310. Online TV Nusantara (720p) [Not 24/7]
+    311. Outdoor Channel (1080p)
+    312. Outdoor Channel (Vision+)
+    313. PKTV
+    314. PKTV (2)
+    315. PLANET FUN
+    316. Padang TV (720p) [Not 24/7]
+    317. Plato del Dia by elGourmet
+    318. Pluto TV 90s Hit Comedy
+    319. Pluto TV Adult Animation
+    320. Pluto TV Anime Movies
+    321. Pluto TV Aventure
+    322. Pluto TV Brigade Criminelle
+    323. Pluto TV Competencias
+    324. Pluto TV Comédie
+    325. Pluto TV Crime
+    326. Pluto TV Documentari
+    327. Pluto TV Explore
+    328. Pluto TV Family Movie Club
+    329. Pluto TV Film Storici
+    330. Pluto TV Harlequin
+    331. Pluto TV Håndbold Highlights
+    332. Pluto TV Investigação
+    333. Pluto TV KFOOD
+    334. Pluto TV Kultfilmer
+    335. Pluto TV Retro Crime Action
+    336. Pluto TV Sci-fi Series
+    337. Pluto TV Sports
+    338. Pluto TV Tecknat
+    339. Pluto TV Urbex
+    340. Pokémon
+    341. Popeye
+    342. Premiere Brazil 4
+    343. Qui veut gagner des millions?
+    344. Quran TV
+    345. RBTV Jogja (1080p) [Not 24/7]
+    346. RCTI
+    347. RCTI (RCTI+)
+    348. RCTI (Transcorp)
+    349. RCTI (Vision+)
+    350. RCTI HD
+    351. RCTI HD (Alt 2)
+    352. RCTI SPORTS
+    353. RCTV
+    354. RRI Net (1080p)
+    355. RTV
+    356. RTV (Dens)
+    357. RTV (DensTV)
+    358. RTV (Transcorp)
+    359. RTV (V+)
+    360. RTV (Vidio)
+    361. Red Shoe Diaries
+    362. Regio TV (406p)
+    363. Rock Action (Vision+)
+    364. Rock Entertainment (Vision+)
+    365. Rodja.tv
+    366. Romance 365
+    367. Russia Today (Vision+)
+    368. Ryan and Friends
+    369. SCTV
+    370. SCTV (DASH/MPD)
+    371. SCTV (Maxstream)
+    372. SCTV (Transcorp)
+    373. SCTV (Vidio)
+    374. SCTV (Vision+)
+    375. SCTV HD
+    376. SCTV HD (Alt 2)
+    377. SIN PO TV
+    378. SIN PO TV (Maxstream)
+    379. SIN PO TV HD
+    380. SKY SPORT F1
+    381. SMTV
+    382. SMTV (2)
+    383. STUDIO UNIVERSAL (Vision+)
+    384. STV (720p) [Not 24/7]
+    385. SUPERRIX (Vision+)
+    386. Salam TV
+    387. Salam TV (2)
+    388. Salira TV
+    389. Sam and Colby
+    390. Sampit TV (720p) [Not 24/7]
+    391. Sangaji TV
+    392. Sangaji TV (2)
+    393. Sanlih
+    394. Selaparang TV
+    395. Selaparang TV (720p) [Not 24/7]
+    396. Series made in Spain de Pluto TV
+    397. Settimo Cielo
+    398. Shanghai Dragon TV (Vision+)
+    399. Simpang5 TV (360p) [Not 24/7]
+    400. SindoNews (Maxstream)
+    401. SindoNews (Vision+)
+    402. Sketchy AF
+    403. Sky News Extra 1
+    404. Sooriyan TV (1080p)
+    405. SporTV BR 1
+    406. SporTV BR 2
+    407. SporTV BR 3
+    408. Sportdigital Fussball
+    409. Sriwijaya TV
+    410. Star Trek Movies
+    411. Stara TV
+    412. Sultra TV (720p) [Not 24/7]
+    413. Superyacht TV
+    414. Surau TV (720p)
+    415. Survivor
+    416. Szlagier TV
+    417. Sí quiero ese vestido
+    418. TATV
+    419. TLC HD
+    420. TRANS 7 TV
+    421. TRT World (Vision+)
+    422. TUDN Cambiale 5
+    423. TV Aldeia
+    424. TV Mu
+    425. TV5 Monde
+    426. TV5 Monde (Vision+)
+    427. TV9 Nusantara
+    428. TVKU (720p)
+    429. TVN (Vision+)
+    430. TVNBN
+    431. TVOne
+    432. TVOne (DensTV)
+    433. TVOne (Intech)
+    434. TVOne (Transcorp)
+    435. TVOne (V+)
+    436. TVOne (V+) (Alt 2)
+    437. TVOne (Vision+)
+    438. TVOne HD
+    439. TVOne HD (Alt 2)
+    440. TVR Parlemen (720p) [Not 24/7]
+    441. TVRI Aceh
+    442. TVRI Ambon
+    443. TVRI Babel
+    444. TVRI Bali
+    445. TVRI Bengkulu
+    446. TVRI DKI
+    447. TVRI Gorontalo
+    448. TVRI Jabar
+    449. TVRI Jambi
+    450. TVRI Jateng
+    451. TVRI Jatim
+    452. TVRI Jogja
+    453. TVRI Kalbar
+    454. TVRI Kalsel
+    455. TVRI Kalteng
+    456. TVRI Kaltim
+    457. TVRI Lampung
+    458. TVRI NASIONAL
+    459. TVRI NTB
+    460. TVRI NTT
+    461. TVRI Nasional
+    462. TVRI Papua
+    463. TVRI Papua barat
+    464. TVRI Riau
+    465. TVRI Sport
+    466. TVRI Sulbar
+    467. TVRI Sulsel
+    468. TVRI Sulteng
+    469. TVRI Sultra
+    470. TVRI Sulut
+    471. TVRI Sumbar
+    472. TVRI Sumsel
+    473. TVRI Sumut
+    474. TVRI WORLD
+    475. TVRI World
+    476. Tastemade Casa
+    477. Tegar TV Lampung (480p)
+    478. Tempero de Fim de Ano
+    479. The Amazing Race
+    480. The Bob Ross Channel
+    481. The Indonesia Channel
+    482. The Indonesia Channel (2)
+    483. The L Word
+    484. Thriil (Vision+)
+    485. TikTok Radio en Español
+    486. Trans TV cad
+    487. Trans7
+    488. Trans7 (Transcorp)
+    489. Trans7 (Vidio)
+    490. Trans7 (Vision+)
+    491. Trans7 HD
+    492. Trans7 HD (Alt 2)
+    493. TransTV
+    494. TransTV (Transcorp)
+    495. TransTV (Vidio)
+    496. TransTV (Vision+)
+    497. TransTV HD
+    498. TransTV HD (Alt 2)
+    499. TvN movies HD (Vision+)
+    500. U Channel
+    501. UCL (1080p)
+    502. UCL (720p)
+    503. UG.tv
+    504. USM TV
+    505. Uniquest (Vision+)
+    506. Unknown
+    507. Unknown 4
+    508. VIVO D-Sports 1 UR
+    509. VTV
+    510. VTV HD (1080p)
+    511. Viasat Kino Action (576p)
+    512. Vision Prime (V+)
+    513. Vision Prime (Vision+)
+    514. WSB Atlanta
+    515. Warner TV
+    516. Warner TV (Transcorp)
+    517. Wrestling Legends TV
+    518. X-Factor: Das Unfassbare
+    519. Xtrem Sports
+    520. YOY International
+    521. YOY International (576p)
+    522. Z Nation
+    523. Zee Bioskop (Vision+)
+    524. ZooMoo (Vision+)
+    525. chien flic
+    526. dTVi
+    527. fubo SPORTS 4
+    528. group-title="Lokal (auto)"CNN TV
+    529. group-title="Lokal (auto)"INEWSTV https://cdn-livetv5.metube.id/hls/inewstv_240/index.m3u8
+    530. http://oromartv.com/wp-content/uploads/2016/05/oromartv-logo.png"
+    531. iLol Funny
+    532. iNews
+    533. iNews (Maxstream)
+    534. iNews (Vision+)
+    535. iNews HD
+    536. iNews HD (1080p)
+    537. iNews HD (720p)
+    538. mOji
+    539. tVN Movies
+    540. ¡Llama a la Comadrona!
 
   📁 Grup: [Travels] (1 Channel)
   ----------------------------------------
